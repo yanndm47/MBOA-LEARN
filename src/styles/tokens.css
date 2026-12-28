@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light;
+  --blue: #2f6594;
+  --logo-blue: #3776ab;
+  --yellow: #ffd43b;
+  --yellow-soft: #fff2bf;
+  --laterite: #a8431f;
+  --ink: #17263c;
+  --paper: #fffcf4;
+  --sky: #e8f3fa;
+  --river: #bfe0f2;
+  --river-bank: #dcebd8;
+  --editor-text: #f7f9fc;
+  --editor-muted: #aab8ca;
+  --panel: #ffffff;
+  --panel-blue: #f0f6fa;
+  --line: #c9d5df;
+  --muted: #4b6178;
+  --font-display: "Shantell Sans", "Atkinson Hyperlegible Next", sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", Arial, sans-serif;
+  --font-code: "Victor Mono", Consolas, monospace;
+  --focus-ring: 3px solid #a8431f;
+}

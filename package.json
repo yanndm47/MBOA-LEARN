@@ -1,0 +1,30 @@
+{
+  "name": "mboa-learn",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run",
+    "build": "tsc -b && vite build"
+  },
+  "dependencies": {
+    "@codemirror/lang-python": "^6.2.1",
+    "@fontsource/atkinson-hyperlegible-next": "^6.0.0",
+    "@fontsource/shantell-sans": "^6.0.1",
+    "@fontsource/victor-mono": "^6.0.1",
+    "codemirror": "^6.0.2",
+    "pyodide": "^0.29.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "yaml": "^2.8.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4"
+  }
+}

@@ -1,0 +1,172 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { loadPyodide } from "pyodide";
+import { resolve } from "node:path";
+import type { ExerciseObjective } from "../src/content/schema";
+import { evaluateCode } from "../src/python/evaluator";
+import { createRunner, type ExecutionResult } from "../src/python/runner";
+
+interface MessageData {
+  type: "ready" | "load_error" | "result";
+  id?: number;
+  error?: string;
+  result?: ExecutionResult;
+}
+
+class SimulatedWorker {
+  onmessage: ((event: MessageEvent<MessageData>) => void) | null = null;
+  onerror: ((event: ErrorEvent) => void) | null = null;
+  terminated = false;
+  hang = false;
+
+  constructor(autoReady = true) {
+    if (autoReady) {
+      queueMicrotask(() => this.signalReady());
+    }
+  }
+
+  signalReady(): void {
+    this.onmessage?.(new MessageEvent("message", { data: { type: "ready" } }));
+  }
+
+  postMessage(request: { id: number; code: string }): void {
+    if (!this.hang) {
+      queueMicrotask(() =>
+        this.onmessage?.(
+          new MessageEvent("message", {
+            data: {
+              type: "result",
+              id: request.id,
+              result: {
+                output: request.code,
+                error: null,
+                objectives: [
+                  { id: "o1", text: "Premier", passed: true, message: "OK" },
+                  { id: "o2", text: "Deuxième", passed: false, message: "À corriger" },
+                ],
+              },
+            },
+          }),
+        ),
+      );
+    }
+  }
+
+  terminate(): void {
+    this.terminated = true;
+  }
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("runner Python", () => {
+  it("vérifie chaque objectif et ignore les noms des commentaires et chaînes", async () => {
+    const pyodide = await loadPyodide({
+      indexURL: resolve(process.cwd(), "node_modules", "pyodide"),
+    });
+    const objectives: ExerciseObjective[] = [
+      {
+        texte: "P contient le bon résultat",
+        test: { variable: "P", attendu: 36, message: "Vérifie le calcul." },
+      },
+      {
+        texte: "Le résultat est affiché",
+        test: { sortie: "36.0", message: "Affiche P." },
+      },
+      {
+        texte: "Le code utilise U et R",
+        test: { code_utilise: ["U", "R"], message: "Utilise U et R." },
+      },
+      {
+        texte: "Les noms dans les commentaires et chaînes sont exclus",
+        test: { code_utilise: ["COMMENTAIRE", "CHAINE"], message: "Ces noms ne comptent pas." },
+      },
+    ];
+
+    const result = await evaluateCode(
+      pyodide,
+      'U = 12\nR = 4\nP = U ** 2 / R\nprint(P)\n# COMMENTAIRE\n"CHAINE"',
+      objectives,
+    );
+
+    expect(result.error).toBeNull();
+    expect(result.objectives.map((objective) => objective.passed)).toEqual([
+      true,
+      true,
+      true,
+      false,
+    ]);
+
+    const failedCalculation = await evaluateCode(
+      pyodide,
+      "U = 12\nR = 4\nP = U / R\nprint(P)",
+      objectives.slice(0, 3),
+    );
+    expect(failedCalculation.objectives.map((objective) => objective.passed)).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    expect(failedCalculation.objectives[0].message).toBe("Vérifie le calcul.");
+  }, 30000);
+
+  it("renvoie le résultat de chaque objectif individuellement", async () => {
+    const worker = new SimulatedWorker();
+    const objectives: ExerciseObjective[] = [];
+    const runner = createRunner({ workerFactory: () => worker, timeoutMs: 100 });
+
+    const result = await runner.check("code", objectives);
+
+    expect(result.objectives.map((objective) => objective.passed)).toEqual([true, false]);
+    expect(result.objectives[1].message).toBe("À corriger");
+  });
+
+  it("arrête un worker bloqué après le délai d’exécution", async () => {
+    vi.useFakeTimers();
+    const workers: SimulatedWorker[] = [];
+    const runner = createRunner({
+      timeoutMs: 5000,
+      workerFactory: () => {
+        const worker = new SimulatedWorker();
+        if (workers.length === 0) {
+          worker.hang = true;
+        }
+        workers.push(worker);
+        return worker;
+      },
+    });
+
+    const execution = runner.run("while True: pass");
+    await vi.waitFor(() => expect(runner.status).toBe("ready"));
+    await vi.advanceTimersByTimeAsync(5000);
+    const result = await execution;
+
+    expect(result.timedOut).toBe(true);
+    expect(workers[0].terminated).toBe(true);
+    await vi.waitFor(() => expect(runner.status).toBe("ready"));
+    expect(workers).toHaveLength(2);
+  });
+
+  it("ne compte pas le chargement de Pyodide dans le délai d’exécution", async () => {
+    vi.useFakeTimers();
+    let worker: SimulatedWorker | undefined;
+    const runner = createRunner({
+      timeoutMs: 5000,
+      workerFactory: () => {
+        worker = new SimulatedWorker(false);
+        return worker;
+      },
+    });
+
+    const execution = runner.run("print('prêt')");
+    await vi.advanceTimersByTimeAsync(5001);
+    expect(runner.status).toBe("loading");
+    expect(worker?.terminated).toBe(false);
+
+    worker?.signalReady();
+    const result = await execution;
+    expect(result.output).toBe("print('prêt')");
+    expect(result.timedOut).toBeUndefined();
+  });
+});

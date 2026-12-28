@@ -1,0 +1,79 @@
+id: ch02-l03
+titre: Calculer une puissance
+exercices:
+  - id: ch02-l03-ex1
+    type: reparer
+    rappel: "En Python, ** élève à une puissance."
+    mission: "Répare le calcul pour obtenir la puissance de U."
+    code_depart: |
+      U = 12
+      P = U * 2
+      print(P)
+    objectifs:
+      - texte: "P contient la puissance de U."
+        test:
+          variable: P
+          attendu: 144
+          message: "Utilise l’opérateur ** pour calculer le carré de U."
+      - texte: "Le programme affiche la puissance."
+        test:
+          sortie: "144"
+          message: "Affiche P."
+    indices:
+      - "L’opérateur de puissance s’écrit **."
+      - "Remplace la multiplication par U ** 2."
+    solution: "U = 12\nP = U ** 2\nprint(P)"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l03-ex2
+    type: completer
+    rappel: "Une division en Python s’écrit avec /."
+    mission: "Complète le programme pour calculer la moyenne."
+    code_depart: |
+      total = 24
+      nombre = 3
+      moyenne =
+      print(moyenne)
+    objectifs:
+      - texte: "moyenne contient le résultat du calcul."
+        test:
+          variable: moyenne
+          attendu: 8
+          message: "Divise total par nombre."
+      - texte: "Le programme affiche la moyenne."
+        test:
+          sortie: "8.0"
+          message: "Affiche la moyenne calculée."
+    indices:
+      - "Le calcul utilise les deux variables fournies."
+      - "Écris total / nombre après le signe =."
+    solution: "total = 24\nnombre = 3\nmoyenne = total / nombre\nprint(moyenne)"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l03-ex3
+    type: construire
+    rappel: "En Python, ** élève à une puissance. Exemple : 5 ** 2 donne 25."
+    mission: "Calcule la puissance P = U au carré divisée par R, puis affiche P."
+    code_depart: |
+      U = 12
+      R = 4
+    objectifs:
+      - texte: "La variable P contient la puissance."
+        test:
+          variable: P
+          attendu: 36.0
+          message: "Calcule U ** 2 / R et stocke le résultat dans P."
+      - texte: "Le programme affiche P."
+        test:
+          sortie: "36.0"
+          message: "Ajoute print(P)."
+      - texte: "Le calcul utilise U et R."
+        test:
+          code_utilise: [U, R]
+          message: "Utilise les noms U et R dans le code Python."
+    indices:
+      - "Calcule d’abord U ** 2."
+      - "Divise ce résultat par R, stocke-le dans P puis affiche P."
+    solution: "U = 12\nR = 4\nP = U ** 2 / R\nprint(P)"
+    xp: 20
+    source: "chapitre 2"

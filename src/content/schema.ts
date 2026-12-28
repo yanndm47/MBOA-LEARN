@@ -1,0 +1,143 @@
+export type ObjectiveTest =
+  | { variable: string; attendu: unknown; message: string }
+  | { sortie: string; message: string }
+  | { code_utilise: string[]; message: string };
+
+export interface ExerciseObjective {
+  texte: string;
+  test: ObjectiveTest;
+}
+
+export type ExerciseType = "reparer" | "completer" | "construire";
+
+export interface Exercise {
+  id: string;
+  type: ExerciseType;
+  rappel: string;
+  mission: string;
+  code_depart: string;
+  objectifs: ExerciseObjective[];
+  indices: string[];
+  solution: string;
+  xp: number;
+  source: string;
+}
+
+export interface Lesson {
+  id: string;
+  titre: string;
+  exercices: Exercise[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isExerciseType(value: unknown): value is ExerciseType {
+  return value === "reparer" || value === "completer" || value === "construire";
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+export function validateLesson(value: unknown): Lesson {
+  if (!isRecord(value) || typeof value.id !== "string" || typeof value.titre !== "string") {
+    throw new Error("Leçon invalide : id et titre sont requis.");
+  }
+  if (!Array.isArray(value.exercices) || value.exercices.length !== 3) {
+    throw new Error("Leçon invalide : elle doit contenir exactement trois exercices.");
+  }
+
+  const seenIds = new Set<string>();
+  const exercises = value.exercices.map((candidate, index): Exercise => {
+    if (!isRecord(candidate)) {
+      throw new Error(`Exercice ${index + 1} invalide.`);
+    }
+
+    if (
+      typeof candidate.id !== "string" ||
+      !isExerciseType(candidate.type) ||
+      typeof candidate.rappel !== "string" ||
+      typeof candidate.mission !== "string" ||
+      typeof candidate.code_depart !== "string" ||
+      !Array.isArray(candidate.objectifs) ||
+      candidate.objectifs.length === 0 ||
+      !isStringArray(candidate.indices) ||
+      candidate.indices.length < 2 ||
+      typeof candidate.solution !== "string" ||
+      typeof candidate.xp !== "number" ||
+      typeof candidate.source !== "string"
+    ) {
+      throw new Error(`Exercice ${index + 1} invalide : champs manquants ou incorrects.`);
+    }
+    if (seenIds.has(candidate.id)) {
+      throw new Error(`Identifiant d’exercice dupliqué : ${candidate.id}.`);
+    }
+    seenIds.add(candidate.id);
+    const expectedXp = candidate.type === "construire" ? 20 : 10;
+    if (candidate.xp !== expectedXp) {
+      throw new Error(`XP incorrects pour l’exercice ${candidate.id}.`);
+    }
+
+    const objectifs = candidate.objectifs.map((objective) => {
+      if (
+        !isRecord(objective) ||
+        typeof objective.texte !== "string" ||
+        !isRecord(objective.test) ||
+        typeof objective.test.message !== "string"
+      ) {
+        throw new Error(`Objectif invalide dans l’exercice ${candidate.id}.`);
+      }
+
+      const test = objective.test;
+      const message = test.message;
+      if (typeof message !== "string") {
+        throw new Error(`Objectif invalide dans l’exercice ${candidate.id}.`);
+      }
+      const isVariableTest =
+        typeof test.variable === "string" && Object.hasOwn(test, "attendu");
+      const isOutputTest = typeof test.sortie === "string";
+      const isNamesTest =
+        Array.isArray(test.code_utilise) &&
+        test.code_utilise.every((name) => typeof name === "string");
+      if ([isVariableTest, isOutputTest, isNamesTest].filter(Boolean).length !== 1) {
+        throw new Error(`Test d’objectif invalide dans l’exercice ${candidate.id}.`);
+      }
+
+      let validatedTest: ObjectiveTest;
+      if (typeof test.variable === "string" && Object.hasOwn(test, "attendu")) {
+        validatedTest = {
+          variable: test.variable,
+          attendu: test.attendu,
+          message,
+        };
+      } else if (typeof test.sortie === "string") {
+        validatedTest = { sortie: test.sortie, message };
+      } else if (isStringArray(test.code_utilise)) {
+        validatedTest = {
+          code_utilise: test.code_utilise,
+          message,
+        };
+      } else {
+        throw new Error(`Test d’objectif invalide dans l’exercice ${candidate.id}.`);
+      }
+      return { texte: objective.texte, test: validatedTest };
+    });
+
+    return {
+      id: candidate.id,
+      type: candidate.type,
+      rappel: candidate.rappel,
+      mission: candidate.mission,
+      code_depart: candidate.code_depart,
+      objectifs,
+      indices: candidate.indices,
+      solution: candidate.solution,
+      xp: candidate.xp,
+      source: candidate.source,
+    };
+  });
+
+  return { id: value.id, titre: value.titre, exercices: exercises };
+}
