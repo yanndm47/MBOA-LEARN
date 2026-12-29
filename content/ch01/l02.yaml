@@ -1,0 +1,66 @@
+id: ch01-l02
+titre: Commentaires
+exercices:
+  - id: ch01-l02-ex1
+    type: reparer
+    rappel: "Un commentaire Python commence par # et n’est pas exécuté."
+    mission: "Commente la ligne mal formée pour que le programme affiche Diagnostic prêt."
+    code_depart: |
+      print("Diagnostic prêt")
+      print("ligne incorrecte)
+    objectifs:
+      - texte: "La ligne mal formée est désactivée par un commentaire."
+        test:
+          commentaire: 'print("ligne incorrecte)'
+          message: "Ajoute # au début de la ligne mal formée."
+      - texte: "Le diagnostic s’affiche."
+        test:
+          sortie: "Diagnostic prêt"
+          message: "Garde l’affichage du diagnostic actif."
+    indices:
+      - "Un commentaire commence par le caractère #."
+      - "Place # avant le code mal formé pour que Python l’ignore."
+    solution: "print(\"Diagnostic prêt\")\n# print(\"ligne incorrecte)"
+    xp: 10
+    source: "chapitre 1"
+  - id: ch01-l02-ex2
+    type: completer
+    rappel: "Tout ce qui suit # sur une ligne est un commentaire."
+    mission: "Ajoute un commentaire qui explique que le message annonce le démarrage du capteur."
+    code_depart: |
+      print("Capteur en démarrage")
+    objectifs:
+      - texte: "Le script contient le commentaire explicatif demandé."
+        test:
+          commentaire: "Le message annonce le démarrage du capteur"
+          message: "Ajoute un commentaire qui explique ce que signale le message."
+      - texte: "Le message du capteur reste affiché."
+        test:
+          sortie: "Capteur en démarrage"
+          message: "Ne transforme pas l’appel print() en commentaire."
+    indices:
+      - "Écris une ligne qui commence par #."
+      - "Explique dans cette ligne ce que signifie le message affiché."
+    solution: "# Le message annonce le démarrage du capteur\nprint(\"Capteur en démarrage\")"
+    xp: 10
+    source: "chapitre 1"
+  - id: ch01-l02-ex3
+    type: construire
+    rappel: "Un commentaire décrit le rôle du script sans modifier ce qu’il affiche."
+    mission: "Écris un petit script qui affiche Contrôle commencé puis Capteur actif, sur deux lignes, et ajoute un commentaire expliquant que le script annonce l’état du contrôle."
+    code_depart: ""
+    objectifs:
+      - texte: "Le script affiche les deux messages dans l’ordre demandé."
+        test:
+          sortie: "Contrôle commencé\nCapteur actif"
+          message: "Affiche les deux messages avec deux appels print()."
+      - texte: "Le script documente son rôle avec un commentaire."
+        test:
+          commentaire: "Le script annonce l’état du contrôle"
+          message: "Ajoute un commentaire qui décrit le rôle de ton script."
+    indices:
+      - "Un commentaire commence par # et n’apparaît pas dans la sortie."
+      - "Ajoute le commentaire demandé puis deux appels print()."
+    solution: "# Le script annonce l’état du contrôle\nprint(\"Contrôle commencé\")\nprint(\"Capteur actif\")"
+    xp: 20
+    source: "chapitre 1"

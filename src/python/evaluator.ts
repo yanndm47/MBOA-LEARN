@@ -16,6 +16,7 @@ import ast
 import contextlib
 import io
 import json
+import tokenize
 
 _mboa_stdout = io.StringIO()
 _mboa_namespace = {"__builtins__": __builtins__}
@@ -51,6 +52,15 @@ if _mboa_error is None:
                 if isinstance(_mboa_node, ast.Name)
             }
             _mboa_passed = set(_mboa_test["code_utilise"]).issubset(_mboa_names)
+        elif "commentaire" in _mboa_test:
+            _mboa_comments = {
+                _mboa_token.string[1:].strip()
+                for _mboa_token in tokenize.generate_tokens(
+                    io.StringIO(_mboa_code).readline
+                )
+                if _mboa_token.type == tokenize.COMMENT
+            }
+            _mboa_passed = _mboa_test["commentaire"] in _mboa_comments
 
         _mboa_results.append({
             "id": _mboa_objective.get("id", str(_mboa_index + 1)),

@@ -1,7 +1,8 @@
 export type ObjectiveTest =
   | { variable: string; attendu: unknown; message: string }
   | { sortie: string; message: string }
-  | { code_utilise: string[]; message: string };
+  | { code_utilise: string[]; message: string }
+  | { commentaire: string; message: string };
 
 export interface ExerciseObjective {
   texte: string;
@@ -101,7 +102,10 @@ export function validateLesson(value: unknown): Lesson {
       const isNamesTest =
         Array.isArray(test.code_utilise) &&
         test.code_utilise.every((name) => typeof name === "string");
-      if ([isVariableTest, isOutputTest, isNamesTest].filter(Boolean).length !== 1) {
+      const isCommentTest = typeof test.commentaire === "string";
+      if (
+        [isVariableTest, isOutputTest, isNamesTest, isCommentTest].filter(Boolean).length !== 1
+      ) {
         throw new Error(`Test d’objectif invalide dans l’exercice ${candidate.id}.`);
       }
 
@@ -117,6 +121,11 @@ export function validateLesson(value: unknown): Lesson {
       } else if (isStringArray(test.code_utilise)) {
         validatedTest = {
           code_utilise: test.code_utilise,
+          message,
+        };
+      } else if (typeof test.commentaire === "string") {
+        validatedTest = {
+          commentaire: test.commentaire,
           message,
         };
       } else {

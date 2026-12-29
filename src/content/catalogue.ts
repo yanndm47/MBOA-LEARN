@@ -37,9 +37,9 @@ function createChapter(
 
 export const catalogue: CatalogueChapter[] = [
   createChapter(1, "Douala", "Premiers pas", [
-    "Ton premier programme",
-    "Afficher un résultat",
-    "Calculer avec Python",
+    "Premier programme",
+    "Commentaires",
+    "Indentation",
   ]),
   createChapter(2, "Limbé", "Variables", [
     "Nommer des données",

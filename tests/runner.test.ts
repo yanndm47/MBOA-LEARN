@@ -109,6 +109,26 @@ describe("runner Python", () => {
       true,
     ]);
     expect(failedCalculation.objectives[0].message).toBe("Vérifie le calcul.");
+
+    const commentResult = await evaluateCode(
+      pyodide,
+      'print("# commentaire uniquement dans une chaîne")\n# commentaire attendu\nprint("Prêt")',
+      [
+        {
+          texte: "Le commentaire existe",
+          test: { commentaire: "commentaire attendu", message: "Ajoute le commentaire." },
+        },
+        {
+          texte: "Le texte imprimé ne devient pas un commentaire",
+          test: {
+            commentaire: "commentaire uniquement dans une chaîne",
+            message: "Le texte d’une chaîne n’est pas un commentaire.",
+          },
+        },
+      ],
+    );
+    expect(commentResult.error).toBeNull();
+    expect(commentResult.objectives.map((objective) => objective.passed)).toEqual([true, false]);
   }, 30000);
 
   it("renvoie le résultat de chaque objectif individuellement", async () => {

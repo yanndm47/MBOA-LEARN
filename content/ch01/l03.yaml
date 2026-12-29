@@ -1,0 +1,55 @@
+id: ch01-l03
+titre: Indentation
+exercices:
+  - id: ch01-l03-ex1
+    type: reparer
+    rappel: "Au début d’un script, les instructions sont alignées à gauche."
+    mission: "Supprime l’indentation en trop pour afficher Système lancé puis Contrôle terminé, chacun sur sa ligne."
+    code_depart: |
+      print("Système lancé")
+          print("Contrôle terminé")
+    objectifs:
+      - texte: "Les deux messages s’affichent dans l’ordre demandé."
+        test:
+          sortie: "Système lancé\nContrôle terminé"
+          message: "Aligne les deux instructions au début de la ligne."
+    indices:
+      - "La première instruction commence tout à gauche."
+      - "Supprime les espaces au début de la deuxième instruction."
+    solution: "print(\"Système lancé\")\nprint(\"Contrôle terminé\")"
+    xp: 10
+    source: "chapitre 1"
+  - id: ch01-l03-ex2
+    type: completer
+    rappel: "Les instructions indépendantes d’un script doivent commencer à la même colonne."
+    mission: "Aligne l’instruction pour afficher Mesure prête. puis Fin du contrôle."
+    code_depart: |2
+          print("Mesure prête.")
+      print("Fin du contrôle")
+    objectifs:
+      - texte: "Les deux messages s’affichent dans l’ordre demandé."
+        test:
+          sortie: "Mesure prête.\nFin du contrôle"
+          message: "Place les deux instructions au même niveau, sans espaces devant."
+    indices:
+      - "Les deux appels print() sont des instructions indépendantes."
+      - "Ils doivent commencer au tout début de leur ligne."
+    solution: "print(\"Mesure prête.\")\nprint(\"Fin du contrôle\")"
+    xp: 10
+    source: "chapitre 1"
+  - id: ch01-l03-ex3
+    type: construire
+    rappel: "Dans ce script, chaque instruction commence au début de sa ligne."
+    mission: "Écris un script propre qui affiche Démarrage, Capteur prêt, puis Fin du test, une phrase par ligne."
+    code_depart: ""
+    objectifs:
+      - texte: "Le script affiche les trois messages dans l’ordre demandé."
+        test:
+          sortie: "Démarrage\nCapteur prêt\nFin du test"
+          message: "Écris les trois appels print() alignés au début de leurs lignes."
+    indices:
+      - "Utilise un appel print() pour chaque message."
+      - "N’ajoute pas d’espaces devant les appels."
+    solution: "print(\"Démarrage\")\nprint(\"Capteur prêt\")\nprint(\"Fin du test\")"
+    xp: 20
+    source: "chapitre 1"

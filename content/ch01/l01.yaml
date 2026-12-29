@@ -1,0 +1,53 @@
+id: ch01-l01
+titre: Premier programme
+exercices:
+  - id: ch01-l01-ex1
+    type: reparer
+    rappel: "La fonction print() affiche le texte placé entre ses parenthèses."
+    mission: "Ferme le guillemet oublié pour afficher exactement : Bonjour, MBOA LEARN !"
+    code_depart: |
+      print("Bonjour, MBOA LEARN !)
+    objectifs:
+      - texte: "Le programme affiche le message demandé."
+        test:
+          sortie: "Bonjour, MBOA LEARN !"
+          message: "Vérifie les deux guillemets qui entourent le message."
+    indices:
+      - "Le message commence par un guillemet après la parenthèse ouvrante."
+      - "Ajoute le guillemet fermant avant la parenthèse finale."
+    solution: 'print("Bonjour, MBOA LEARN !")'
+    xp: 10
+    source: "chapitre 1"
+  - id: ch01-l01-ex2
+    type: completer
+    rappel: "Le texte à afficher s’écrit entre guillemets dans print()."
+    mission: "Complète l’appel pour afficher exactement : Python démarre."
+    code_depart: |
+      print("")
+    objectifs:
+      - texte: "Le programme affiche le message demandé."
+        test:
+          sortie: "Python démarre."
+          message: "Écris le message entre les guillemets de print()."
+    indices:
+      - "Les guillemets sont vides : c'est là que va le message."
+      - "Remplace le texte vide par Python démarre."
+    solution: 'print("Python démarre.")'
+    xp: 10
+    source: "chapitre 1"
+  - id: ch01-l01-ex3
+    type: construire
+    rappel: "Chaque appel à print() affiche son texte sur une nouvelle ligne."
+    mission: "Écris un programme qui affiche Bonjour ! puis Le voyage Python commence. sur la ligne suivante."
+    code_depart: ""
+    objectifs:
+      - texte: "Le programme affiche les deux phrases sur deux lignes."
+        test:
+          sortie: "Bonjour !\nLe voyage Python commence."
+          message: "Utilise un appel à print() pour chacune des deux lignes."
+    indices:
+      - "Un appel à print() affiche une ligne."
+      - "Écris deux appels print() dans l’ordre demandé."
+    solution: "print(\"Bonjour !\")\nprint(\"Le voyage Python commence.\")"
+    xp: 20
+    source: "chapitre 1"
