@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { findCatalogueLesson } from "./content/catalogue";
 import { setLastVisitedLesson } from "./progress/store";
+import APropos from "./screens/APropos";
 import Carte from "./screens/Carte";
 
 const Lecon = lazy(() => import("./screens/Lecon"));
@@ -21,7 +22,12 @@ export default function App() {
 
     const updateRoute = () => {
       const currentHash = window.location.hash || "#carte";
-      if (currentHash !== "#carte" && !routeFromHash(currentHash)) {
+      const currentLessonId = routeFromHash(currentHash);
+      if (
+        currentHash !== "#carte" &&
+        currentHash !== "#a-propos" &&
+        (!currentLessonId || !findCatalogueLesson(currentLessonId))
+      ) {
         window.history.replaceState(null, "", "#carte");
         setHash("#carte");
         return;
@@ -73,6 +79,8 @@ export default function App() {
         >
           <Lecon key={lessonId} lessonId={lessonId} onBack={openMap} />
         </Suspense>
+      ) : hash === "#a-propos" ? (
+        <APropos onBack={openMap} />
       ) : (
         <Carte onOpenLesson={openLesson} />
       )}

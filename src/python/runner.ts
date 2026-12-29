@@ -41,6 +41,7 @@ interface WorkerLike {
 export interface PythonRunner {
   status: RunnerStatus;
   subscribe(listener: (status: RunnerStatus) => void): () => void;
+  retry(): void;
   run(code: string): Promise<ExecutionResult>;
   check(code: string, objectives: ExerciseObjective[]): Promise<ExecutionResult>;
 }
@@ -70,7 +71,7 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
     `${context ? `${context} : ` : ""}Exécution interrompue après ${timeoutSeconds} ` +
     `${timeoutSeconds === 1 ? "seconde" : "secondes"}. Vérifie que la boucle se termine.`;
   const listeners = new Set<(status: RunnerStatus) => void>();
-  let worker: WorkerLike;
+  let worker: WorkerLike | undefined;
   let status: RunnerStatus = "loading";
   let started = false;
   let nextId = 0;
@@ -93,12 +94,14 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
       resolveReadiness = resolve;
       rejectReadiness = reject;
     });
+    void readiness.catch(() => undefined);
   };
 
   const startWorker = () => {
     started = true;
     setStatus("loading");
     makeReadiness();
+    worker = undefined;
     try {
       worker = workerFactory();
     } catch (error) {
@@ -109,7 +112,8 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
       setStatus("error");
       return;
     }
-    worker.onmessage = ({ data }) => {
+    const activeWorker = worker;
+    activeWorker.onmessage = ({ data }) => {
       if (data.type === "ready") {
         readinessSettled = true;
         resolveReadiness?.();
@@ -139,7 +143,7 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
             return;
           }
           pending = undefined;
-          worker.terminate();
+          activeWorker.terminate();
           activeRequest.resolve({
             output: "",
             error: timeoutMessage(activeRequest.timeoutContext),
@@ -163,7 +167,7 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
         resolve(data.result);
       }
     };
-    worker.onerror = (event) => {
+    activeWorker.onerror = (event) => {
       const error = new Error(event.message || "Erreur du worker Python.");
       if (!readinessSettled) {
         readinessSettled = true;
@@ -190,6 +194,14 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
     if (pending) {
       throw new Error("Une exécution Python est déjà en cours.");
     }
+    const activeWorker = worker;
+    if (!activeWorker) {
+      return {
+        output: "",
+        error: "Le worker Python n’est pas disponible. Réessaie de le charger.",
+        objectives: [],
+      };
+    }
 
     return new Promise<ExecutionResult>((resolve) => {
       const id = ++nextId;
@@ -200,7 +212,7 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
         }
 
         pending = undefined;
-        worker.terminate();
+        activeWorker.terminate();
         activeRequest.resolve({
           output: "",
           error: timeoutMessage(activeRequest.timeoutContext),
@@ -212,7 +224,7 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
 
       pending = { id, resolve, timer };
       try {
-        worker.postMessage({ id, code, objectives });
+        activeWorker.postMessage({ id, code, objectives });
       } catch (error) {
         clearTimeout(timer);
         pending = undefined;
@@ -237,6 +249,15 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
         startWorker();
       }
       return () => listeners.delete(listener);
+    },
+    retry() {
+      if (pending) {
+        return;
+      }
+      if (worker) {
+        worker.terminate();
+      }
+      startWorker();
     },
     run(code) {
       return execute(code, []);

@@ -32,6 +32,14 @@ class SimulatedWorker {
     this.onmessage?.(new MessageEvent("message", { data: { type: "ready" } }));
   }
 
+  signalLoadError(message = "Réseau indisponible."): void {
+    this.onmessage?.(
+      new MessageEvent("message", {
+        data: { type: "load_error", error: message },
+      }),
+    );
+  }
+
   postMessage(request: { id: number; code: string }): void {
     if (this.hang && this.progressOnHang) {
       this.variantStartCount += 1;
@@ -922,5 +930,28 @@ print("Tension | 21.346")`,
     const result = await execution;
     expect(result.output).toBe("print('prêt')");
     expect(result.timedOut).toBeUndefined();
+  });
+
+  it("recrée le worker après un échec de chargement Python", async () => {
+    const workers: SimulatedWorker[] = [];
+    const runner = createRunner({
+      workerFactory: () => {
+        const worker = new SimulatedWorker(workers.length > 0);
+        workers.push(worker);
+        return worker;
+      },
+    });
+    const unsubscribe = runner.subscribe(() => undefined);
+    workers[0].signalLoadError();
+    expect(runner.status).toBe("error");
+
+    runner.retry();
+    await vi.waitFor(() => expect(runner.status).toBe("ready"));
+    const result = await runner.run("print('code conservé')");
+
+    expect(workers[0].terminated).toBe(true);
+    expect(workers).toHaveLength(2);
+    expect(result.output).toBe("print('code conservé')");
+    unsubscribe();
   });
 });

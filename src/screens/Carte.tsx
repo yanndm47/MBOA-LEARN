@@ -233,7 +233,10 @@ export default function Carte({ onOpenLesson }: CarteProps) {
                     const complete = progress ? isLessonComplete(progress, lesson.id) : false;
                     return (
                       <li key={lesson.id}>
-                        <a href={`#${lesson.id}`} aria-label={`${lesson.title}, ${complete ? "terminée" : "à découvrir"}`}>
+                        <a
+                          href={`#${lesson.id}`}
+                          aria-label={`${chapter.city}, leçon ${lesson.number} : ${lesson.title}, ${complete ? "terminée" : "à découvrir"}`}
+                        >
                           <span className="lesson-number">{complete ? "✓" : lesson.number}</span>
                           <span>{lesson.title}</span>
                           <span className="lesson-state">{complete ? "Terminée" : "À découvrir"}</span>
@@ -262,7 +265,7 @@ export default function Carte({ onOpenLesson }: CarteProps) {
             Exporter ma progression
           </button>
           <button className="text-button" onClick={() => fileInput.current?.click()}>
-            Importer
+            Importer une progression JSON
           </button>
           <input
             ref={fileInput}
@@ -273,6 +276,9 @@ export default function Carte({ onOpenLesson }: CarteProps) {
             onChange={(event) => void uploadProgress(event)}
           />
         </div>
+        <a className="text-button about-link" href="#a-propos">
+          À propos
+        </a>
       </footer>
       {statusMessage && <p className="global-status" role="status">{statusMessage}</p>}
     </main>

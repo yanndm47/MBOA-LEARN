@@ -140,13 +140,14 @@ function formatError(error: unknown): string {
   return error instanceof Error ? error.message : "Une erreur est survenue.";
 }
 
+const stageLabels: Record<Exercise["type"], string> = {
+  reparer: "Réparer",
+  completer: "Compléter",
+  construire: "Construire",
+};
+
 function StageLabel({ type }: { type: Exercise["type"] }) {
-  const labels = {
-    reparer: "Réparer",
-    completer: "Compléter",
-    construire: "Construire",
-  };
-  return <>{labels[type]}</>;
+  return <>{stageLabels[type]}</>;
 }
 
 export default function Lecon({ lessonId, onBack }: LeconProps) {
@@ -401,7 +402,7 @@ export default function Lecon({ lessonId, onBack }: LeconProps) {
                 key={item.id}
                 type="button"
                 aria-current={index === exerciseIndex ? "step" : undefined}
-                aria-label={`${item.type}, ${done ? "terminé" : index === exerciseIndex ? "étape actuelle" : "à faire"}`}
+                aria-label={`Exercice ${index + 1}, ${stageLabels[item.type]}, ${done ? "terminé" : index === exerciseIndex ? "étape actuelle" : "à faire"}`}
                 onClick={() => selectExercise(index)}
               >
                 <span aria-hidden="true">{done ? "✓" : index === exerciseIndex ? "●" : "○"}</span>
@@ -498,9 +499,25 @@ export default function Lecon({ lessonId, onBack }: LeconProps) {
             Appuie sur <kbd>Échap</kbd>, puis sur <kbd>Tab</kbd> pour sortir de l’éditeur.
           </p>
           {runnerStatus !== "ready" && (
-            <p className="python-status" role="status">
-              {runnerStatus === "error" ? "Le chargement de Python a échoué." : "Python se prépare…"}
-            </p>
+            <div className="python-retry">
+              {runnerStatus === "error" ? (
+                <>
+                  <p className="python-status" role="status">
+                    Python n’a pas pu être chargé. Vérifie ta connexion Internet, puis
+                    réessaie sans quitter la leçon.
+                  </p>
+                  <button
+                    className="button button-outline"
+                    type="button"
+                    onClick={() => pythonRunner.retry()}
+                  >
+                    Réessayer
+                  </button>
+                </>
+              ) : (
+                <p className="python-status" role="status">Python se prépare…</p>
+              )}
+            </div>
           )}
           <div className="editor-actions">
             <button
