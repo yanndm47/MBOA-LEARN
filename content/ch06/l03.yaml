@@ -1,0 +1,106 @@
+id: ch06-l03
+titre: and, or, not
+exercices:
+  - id: ch06-l03-ex1
+    type: reparer
+    rappel: "and exige que les deux conditions soient vraies. or exige qu’au moins une le soit."
+    mission: "Un étudiant est admis si sa note est au moins 10 et s’il n’a aucune absence. Répare la condition et vérifie aussi la note exacte 10."
+    code_depart: |
+      note = 12
+      absences = 0
+      admis = note >= 10 or absences == 0
+    objectifs:
+      - texte: "L’admission exige simultanément la note minimale et zéro absence."
+        test:
+          variantes:
+            entrees: [note, absences]
+            cas:
+              - valeurs: {note: 10, absences: 0}
+                attendus: {admis: true}
+              - valeurs: {note: 12, absences: 1}
+                attendus: {admis: false}
+              - valeurs: {note: 9, absences: 0}
+                attendus: {admis: false}
+          message: "Les deux conditions doivent être vraies en même temps."
+    indices:
+      - "Une bonne note seule ne suffit pas si l’étudiant a une absence."
+      - "Remplace l’opérateur qui accepte une seule condition vraie."
+    solution: |
+      note = 12
+      absences = 0
+      admis = note >= 10 and absences == 0
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l03-ex2
+    type: completer
+    rappel: "Pour qu’une valeur soit dans un intervalle inclusif, elle doit être supérieure ou égale à la borne basse et inférieure ou égale à la borne haute."
+    mission: "Complète la condition : la température est acceptable entre 20 et 30 degrés inclus. Vérifie les deux bornes et les valeurs juste à l’extérieur."
+    code_depart: |
+      temperature = 20
+      acceptable = temperature >= 20 or temperature <= 30
+    objectifs:
+      - texte: "L’intervalle accepte ses bornes et rejette l’extérieur."
+        test:
+          variantes:
+            entrees: [temperature]
+            cas:
+              - valeurs: {temperature: 19.9}
+                attendus: {acceptable: false}
+              - valeurs: {temperature: 20}
+                attendus: {acceptable: true}
+              - valeurs: {temperature: 25}
+                attendus: {acceptable: true}
+              - valeurs: {temperature: 30}
+                attendus: {acceptable: true}
+              - valeurs: {temperature: 30.1}
+                attendus: {acceptable: false}
+          message: "Utilise and : les deux limites doivent être respectées."
+    indices:
+      - "La condition actuelle accepte aussi une température inférieure à 20."
+      - "Pour appartenir à l’intervalle, la température doit respecter les deux côtés."
+    solution: |
+      temperature = 20
+      acceptable = temperature >= 20 and temperature <= 30
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l03-ex3
+    type: construire
+    rappel: "not inverse une valeur booléenne. Les parenthèses rendent lisible une combinaison de and et de or."
+    mission: "L’accès est autorisé si le badge est actif, le compte n’est pas bloqué, et le code correct ou le code de secours est fourni. Le programme doit fonctionner pour ces différentes combinaisons."
+    code_depart: |
+      badge_actif = True
+      compte_bloque = False
+      code_correct = False
+      code_secours = True
+      acces = False
+    objectifs:
+      - texte: "L’accès respecte le badge, le blocage et les deux codes possibles."
+        test:
+          variantes:
+            entrees: [badge_actif, compte_bloque, code_correct, code_secours]
+            structures: [if]
+            cas:
+              - valeurs: {badge_actif: true, compte_bloque: false, code_correct: true, code_secours: false}
+                attendus: {acces: true}
+              - valeurs: {badge_actif: true, compte_bloque: false, code_correct: false, code_secours: true}
+                attendus: {acces: true}
+              - valeurs: {badge_actif: true, compte_bloque: true, code_correct: true, code_secours: true}
+                attendus: {acces: false}
+              - valeurs: {badge_actif: false, compte_bloque: false, code_correct: true, code_secours: false}
+                attendus: {acces: false}
+          message: "Combine les conditions obligatoires avec le choix entre les deux codes."
+    indices:
+      - "Le badge actif et l’absence de blocage sont obligatoires."
+      - "Le code principal ou le code de secours suffit ; not inverse compte_bloque."
+    solution: |
+      badge_actif = True
+      compte_bloque = False
+      code_correct = False
+      code_secours = True
+      acces = badge_actif and not compte_bloque and (code_correct or code_secours)
+      if acces:
+          resultat = "Autorisé"
+      else:
+          resultat = "Refusé"
+    xp: 20
+    source: "chapitre 6"

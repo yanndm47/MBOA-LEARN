@@ -26,7 +26,18 @@ async function initialize() {
     parentPort.postMessage({ type: "ready" });
     parentPort.on("message", async ({ id, code, objectives }) => {
       try {
-        const result = await evaluateCode(pyodide, code, objectives);
+        const result = await evaluateCode(
+          pyodide,
+          code,
+          objectives,
+          (caseIndex, context) =>
+            parentPort.postMessage({
+              type: "variant_start",
+              id,
+              caseIndex,
+              context,
+            }),
+        );
         parentPort.postMessage({ type: "result", id, result });
       } catch (error) {
         parentPort.postMessage({

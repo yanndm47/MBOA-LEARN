@@ -1,0 +1,130 @@
+id: ch06-l02
+titre: elif
+exercices:
+  - id: ch06-l02-ex1
+    type: reparer
+    rappel: "Dans une chaîne if/elif/else, les conditions sont testées dans l’ordre. Une condition plus large placée avant une condition précise peut cacher cette dernière."
+    mission: "Répare l’ordre des cas pour attribuer « Bien » à partir de 14, « Passable » de 10 à 13 et « À reprendre » sous 10. Les seuils 10 et 14 doivent être traités correctement."
+    code_depart: |
+      note = 14
+      if note >= 10:
+          mention = "Passable"
+      elif note >= 14:
+          mention = "Bien"
+      else:
+          mention = "À reprendre"
+    objectifs:
+      - texte: "Chaque branche attribue la bonne mention aux seuils."
+        test:
+          variantes:
+            entrees: [note]
+            structures: [if, elif]
+            cas:
+              - valeurs: {note: 9}
+                attendus: {mention: "À reprendre"}
+              - valeurs: {note: 10}
+                attendus: {mention: "Passable"}
+              - valeurs: {note: 13}
+                attendus: {mention: "Passable"}
+              - valeurs: {note: 14}
+                attendus: {mention: "Bien"}
+          message: "Place d’abord le seuil le plus élevé, puis vérifie la limite 10."
+    indices:
+      - "La condition note >= 10 accepte aussi les notes à partir de 14."
+      - "Teste d’abord la branche la plus précise, celle de la mention Bien."
+    solution: |
+      note = 14
+      if note >= 14:
+          mention = "Bien"
+      elif note >= 10:
+          mention = "Passable"
+      else:
+          mention = "À reprendre"
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l02-ex2
+    type: completer
+    rappel: "elif ajoute une condition qui n’est testée que si les conditions précédentes sont fausses."
+    mission: "Complète les seuils : une tension sous 11.5 est « Basse », de 11.5 à 12.5 inclus est « Normale », et au-dessus de 12.5 est « Haute »."
+    code_depart: |
+      tension = 11.5
+      if tension < 0:
+          classe = "Basse"
+      elif tension < 12.5:
+          classe = "Normale"
+      else:
+          classe = "Haute"
+    objectifs:
+      - texte: "Les trois classes respectent les deux seuils inclusifs."
+        test:
+          variantes:
+            entrees: [tension]
+            structures: [if, elif]
+            cas:
+              - valeurs: {tension: 11.4}
+                attendus: {classe: "Basse"}
+              - valeurs: {tension: 11.5}
+                attendus: {classe: "Normale"}
+              - valeurs: {tension: 12.5}
+                attendus: {classe: "Normale"}
+              - valeurs: {tension: 12.6}
+                attendus: {classe: "Haute"}
+          message: "Vérifie les deux comparaisons et l’inclusion exacte des seuils."
+    indices:
+      - "Le premier seuil sépare les tensions basses des autres."
+      - "La classe normale inclut aussi la valeur 12.5."
+    solution: |
+      tension = 11.5
+      if tension < 11.5:
+          classe = "Basse"
+      elif tension <= 12.5:
+          classe = "Normale"
+      else:
+          classe = "Haute"
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l02-ex3
+    type: construire
+    rappel: "Une chaîne if/elif/else choisit une seule branche. Place les seuils du plus grand au plus petit."
+    mission: "Classe une note : « Excellent » à partir de 16, « Bien » à partir de 12, « Passable » à partir de 10, sinon « À reprendre ». Le programme doit donner la bonne mention aux seuils exacts."
+    code_depart: |
+      note = 12
+      if note >= 10:
+          mention = "Passable"
+      elif note >= 12:
+          mention = "Bien"
+      elif note >= 16:
+          mention = "Excellent"
+      else:
+          mention = "À reprendre"
+    objectifs:
+      - texte: "Les quatre branches attribuent la mention attendue."
+        test:
+          variantes:
+            entrees: [note]
+            structures: [if, elif]
+            cas:
+              - valeurs: {note: 8}
+                attendus: {mention: "À reprendre"}
+              - valeurs: {note: 10}
+                attendus: {mention: "Passable"}
+              - valeurs: {note: 12}
+                attendus: {mention: "Bien"}
+              - valeurs: {note: 16}
+                attendus: {mention: "Excellent"}
+          message: "Ordonne les seuils du plus grand au plus petit et vérifie chaque limite."
+    indices:
+      - "La première condition vraie arrête la chaîne."
+      - "Si 10 est vérifié avant 16, une note de 16 reçoit déjà la mention Passable."
+    solution: |
+      note = 12
+      if note >= 16:
+          mention = "Excellent"
+      elif note >= 12:
+          mention = "Bien"
+      elif note >= 10:
+          mention = "Passable"
+      else:
+          mention = "À reprendre"
+    xp: 20
+    source: "chapitre 6"

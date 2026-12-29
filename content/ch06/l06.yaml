@@ -1,0 +1,103 @@
+id: ch06-l06
+titre: Décimaux
+exercices:
+  - id: ch06-l06-ex1
+    type: reparer
+    rappel: "Certains décimaux ne sont pas représentés exactement en binaire. Deux valeurs qui devraient être égales peuvent donc différer d’une très petite quantité."
+    mission: "Répare le test pour reconnaître les valeurs égales à la précision de 0.001. Il doit accepter des décimaux proches mais différents et rejeter un écart trop grand."
+    code_depart: |
+      mesure = 0.30000000000000004
+      reference = 0.3
+      egales = mesure == reference
+    objectifs:
+      - texte: "Le test accepte les petits écarts et rejette ceux au-delà de la précision."
+        test:
+          variantes:
+            entrees: [mesure, reference]
+            cas:
+              - valeurs: {mesure: 0.30000000000000004, reference: 0.3}
+                attendus: {egales: true}
+              - valeurs: {mesure: 1.0005, reference: 1.0}
+                attendus: {egales: true}
+              - valeurs: {mesure: 1.002, reference: 1.0}
+                attendus: {egales: false}
+          message: "Une égalité directe ne suffit pas pour ces décimaux ; compare avec une tolérance."
+    indices:
+      - "Le premier écart est minuscule, mais les deux valeurs ne sont pas identiques en mémoire."
+      - "Une tolérance de 0.001 accepte 1.0005 face à 1.0, mais pas 1.002."
+    solution: |
+      import math
+      mesure = 0.30000000000000004
+      reference = 0.3
+      egales = math.isclose(mesure, reference, abs_tol=0.001)
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l06-ex2
+    type: completer
+    rappel: "Une comparaison avec tolérance vérifie que l’écart absolu entre deux mesures ne dépasse pas une limite."
+    mission: "Complète le calcul pour déclarer les mesures égales lorsque leur écart est inférieur ou égal à tolerance. Les valeurs testées comprennent la limite exacte."
+    code_depart: |
+      mesure = 1.0005
+      reference = 1.0
+      tolerance = 0.001
+      egales = abs(mesure - reference) < tolerance / 10
+    objectifs:
+      - texte: "La comparaison respecte la tolérance, y compris à la limite."
+        test:
+          variantes:
+            entrees: [mesure, reference, tolerance]
+            cas:
+              - valeurs: {mesure: 1.0005, reference: 1.0, tolerance: 0.001}
+                attendus: {egales: true}
+              - valeurs: {mesure: 1.001, reference: 1.0, tolerance: 0.001}
+                attendus: {egales: true}
+              - valeurs: {mesure: 1.0011, reference: 1.0, tolerance: 0.001}
+                attendus: {egales: false}
+              - valeurs: {mesure: 2.0004, reference: 2.0, tolerance: 0.0005}
+                attendus: {egales: true}
+          message: "Compare l’écart à tolerance et vérifie aussi la valeur exactement à la limite."
+    indices:
+      - "La tolérance elle-même change d’une variante à l’autre."
+      - "L’énoncé inclut l’égalité à la limite : l’écart peut être égal à tolerance."
+    solution: |
+      mesure = 1.0005
+      reference = 1.0
+      tolerance = 0.001
+      egales = abs(mesure - reference) <= tolerance
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l06-ex3
+    type: construire
+    rappel: "math.isclose() peut comparer deux nombres avec une tolérance absolue. La fonction abs() peut aussi servir à mesurer leur écart."
+    mission: "Vérifie si une pièce est conforme : l’écart à la cote nominale ne doit pas dépasser 0.125 unité, limite comprise. Le programme doit marcher pour des pièces différentes, juste dans et juste hors tolérance."
+    code_depart: |
+      dimension = 7.875
+      cote_nominale = 8.0
+      tolerance = 0.125
+      conforme = dimension == cote_nominale
+    objectifs:
+      - texte: "La conformité tient compte de la tolérance pour chaque pièce."
+        test:
+          variantes:
+            entrees: [dimension, cote_nominale, tolerance]
+            cas:
+              - valeurs: {dimension: 7.875, cote_nominale: 8.0, tolerance: 0.125}
+                attendus: {conforme: true}
+              - valeurs: {dimension: 8.125, cote_nominale: 8.0, tolerance: 0.125}
+                attendus: {conforme: true}
+              - valeurs: {dimension: 8.1875, cote_nominale: 8.0, tolerance: 0.125}
+                attendus: {conforme: false}
+              - valeurs: {dimension: 3.5, cote_nominale: 3.5, tolerance: 0.02}
+                attendus: {conforme: true}
+          message: "Utilise la tolérance fournie : deux dimensions proches ne sont pas forcément identiques."
+    indices:
+      - "La pièce peut être conforme même si dimension et cote_nominale ne sont pas identiques."
+      - "math.isclose() accepte une tolérance absolue ; une comparaison de l’écart avec <= convient aussi."
+    solution: |
+      import math
+      dimension = 7.875
+      cote_nominale = 8.0
+      tolerance = 0.125
+      conforme = math.isclose(dimension, cote_nominale, rel_tol=0, abs_tol=tolerance)
+    xp: 20
+    source: "chapitre 6"

@@ -1,0 +1,133 @@
+id: ch06-l05
+titre: break, continue
+exercices:
+  - id: ch06-l05-ex1
+    type: reparer
+    rappel: "break arrête immédiatement la boucle qui le contient."
+    mission: "Déplace break pour arrêter la recherche dès que la cible est trouvée. Les listes testées contiennent la cible au début, au milieu ou à la fin."
+    code_depart: |
+      valeurs = [4, 7, 9]
+      cible = 7
+      position = -1
+      for indice in range(len(valeurs)):
+          if valeurs[indice] == cible:
+              position = indice
+      break
+    objectifs:
+      - texte: "La position trouvée est correcte pour chaque liste."
+        test:
+          variantes:
+            entrees: [valeurs, cible]
+            structures: [if, break]
+            cas:
+              - valeurs: {valeurs: [4, 7, 9], cible: 4}
+                attendus: {position: 0}
+              - valeurs: {valeurs: [3, 5, 7], cible: 5}
+                attendus: {position: 1}
+              - valeurs: {valeurs: [1, 8, 9], cible: 9}
+                attendus: {position: 2}
+          message: "Place break dans le cas où la cible est trouvée."
+    indices:
+      - "break ne peut être exécuté que depuis le corps d’une boucle."
+      - "La recherche doit s’arrêter juste après avoir enregistré la position."
+    solution: |
+      valeurs = [4, 7, 9]
+      cible = 7
+      position = -1
+      for indice in range(len(valeurs)):
+          if valeurs[indice] == cible:
+              position = indice
+              break
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l05-ex2
+    type: completer
+    rappel: "continue saute le reste du corps de la boucle actuelle et passe à l’élément suivant."
+    mission: "Ignore les valeurs nulles et additionne les autres mesures. Les variantes déplacent zéro au début, au milieu ou à la fin et incluent une valeur négative."
+    code_depart: |
+      mesures = [0, 4, 5]
+      total = 0
+      for mesure in mesures:
+          if mesure == 0:
+              pass
+          total += mesure
+    objectifs:
+      - texte: "Le total exclut les zéros pour chaque liste."
+        test:
+          variantes:
+            entrees: [mesures]
+            structures: [continue]
+            cas:
+              - valeurs: {mesures: [0, 4, 5]}
+                attendus: {total: 9}
+              - valeurs: {mesures: [2, 0, 3]}
+                attendus: {total: 5}
+              - valeurs: {mesures: [-2, 1, 0]}
+                attendus: {total: -1}
+          message: "Saute le reste de l’itération lorsqu’une mesure vaut zéro."
+      - texte: "L’addition des mesures se fait dans la boucle."
+        test:
+          dans_boucle:
+            type: for
+            variable: total
+            operation: "+"
+            source: mesure
+            cumul: true
+          message: "Additionne chaque mesure non nulle pendant le parcours."
+    indices:
+      - "pass ne saute aucune instruction : total reçoit encore le zéro."
+      - "Remplace pass par l’instruction qui passe directement à l’itération suivante."
+    solution: |
+      mesures = [0, 4, 5]
+      total = 0
+      for mesure in mesures:
+          if mesure == 0:
+              continue
+          total += mesure
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l05-ex3
+    type: construire
+    rappel: "Un nombre premier est un entier supérieur ou égal à 2 qui n’a aucun diviseur entre 2 et lui-même exclu."
+    mission: "Construis une liste des nombres premiers parmi les candidats. Les listes changent et peuvent inclure des nombres négatifs ; ceux-ci ne sont pas premiers."
+    code_depart: |
+      candidats = [2, 3, 4, 5]
+      premiers = []
+      for candidat in candidats:
+          est_premier = candidat >= 2
+          for diviseur in range(2, candidat):
+              if False:
+                  est_premier = False
+                  break
+          if est_premier:
+              premiers.append(candidat)
+    objectifs:
+      - texte: "La liste contient uniquement les nombres premiers, dans l’ordre."
+        test:
+          variantes:
+            entrees: [candidats]
+            structures: [if, break]
+            cas:
+              - valeurs: {candidats: [2, 3, 4, 5]}
+                attendus: {premiers: [2, 3, 5]}
+              - valeurs: {candidats: [0, -3, 7, 9]}
+                attendus: {premiers: [7]}
+              - valeurs: {candidats: [11, 1, 15, 2]}
+                attendus: {premiers: [11, 2]}
+          message: "Teste la divisibilité et arrête la recherche d’un diviseur dès qu’il est trouvé."
+    indices:
+      - "Un candidat inférieur à 2 ne peut pas être premier."
+      - "Quand candidat % diviseur vaut zéro, le candidat n’est pas premier : la boucle interne peut s’arrêter."
+    solution: |
+      candidats = [2, 3, 4, 5]
+      premiers = []
+      for candidat in candidats:
+          est_premier = candidat >= 2
+          for diviseur in range(2, candidat):
+              if candidat % diviseur == 0:
+                  est_premier = False
+                  break
+          if est_premier:
+              premiers.append(candidat)
+    xp: 20
+    source: "chapitre 6"

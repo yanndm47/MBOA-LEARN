@@ -72,12 +72,12 @@ export const catalogue: CatalogueChapter[] = [
     "while",
   ]),
   createChapter(6, "Yaoundé", "Tests", [
-    "Comparer des valeurs",
-    "Choisir avec if",
-    "Ajouter elif",
-    "Gérer plusieurs conditions",
-    "Combiner des tests",
-    "Mini-projet : choisir un trajet",
+    "if, else",
+    "elif",
+    "and, or, not",
+    "Filtrer une liste",
+    "break, continue",
+    "Décimaux",
   ]),
 ];
 

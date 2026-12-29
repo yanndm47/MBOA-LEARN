@@ -1,0 +1,122 @@
+id: ch06-l04
+titre: Filtrer une liste
+exercices:
+  - id: ch06-l04-ex1
+    type: reparer
+    rappel: "Une boucle parcourt la liste. Une condition if permet de ne compter que les valeurs qui respectent un critère."
+    mission: "Répare le compteur pour compter les mesures strictement supérieures au seuil. Les valeurs d’entrée changent d’une exécution à l’autre."
+    code_depart: |
+      mesures = [3, 8, 2]
+      seuil = 4
+      compteur = 0
+      for mesure in mesures:
+          compteur += 1
+    objectifs:
+      - texte: "Le nombre de mesures au-dessus du seuil est juste pour plusieurs listes."
+        test:
+          variantes:
+            entrees: [mesures, seuil]
+            structures: [if]
+            cas:
+              - valeurs: {mesures: [3, 8, 2], seuil: 4}
+                attendus: {compteur: 1}
+              - valeurs: {mesures: [9, 1, 7], seuil: 4}
+                attendus: {compteur: 2}
+              - valeurs: {mesures: [0, -2, 5], seuil: 0}
+                attendus: {compteur: 1}
+          message: "Compter seulement les mesures qui dépassent strictement le seuil."
+      - texte: "Le compteur est mis à jour dans une boucle qui parcourt les mesures."
+        test:
+          dans_boucle:
+            type: for
+            variable: compteur
+            operation: "+"
+            cumul: true
+          message: "Mets à jour compteur pendant le parcours de la liste."
+    indices:
+      - "Le code actuel compte aussi les mesures qui ne dépassent pas le seuil."
+      - "Place la mise à jour du compteur dans une condition sur mesure et seuil."
+    solution: |
+      mesures = [3, 8, 2]
+      seuil = 4
+      compteur = 0
+      for mesure in mesures:
+          if mesure > seuil:
+              compteur += 1
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l04-ex2
+    type: completer
+    rappel: "La fonction min() renvoie la plus petite valeur d’une liste non vide."
+    mission: "Complète le programme pour trouver le minimum des mesures. Les cas testés placent le minimum au début, au milieu ou à la fin, y compris des valeurs négatives."
+    code_depart: |
+      mesures = [4, -3, 9]
+      minimum = max(mesures)
+    objectifs:
+      - texte: "minimum contient le plus petit élément pour chaque position."
+        test:
+          variantes:
+            entrees: [mesures]
+            cas:
+              - valeurs: {mesures: [-2, 5, 8]}
+                attendus: {minimum: -2}
+              - valeurs: {mesures: [4, -3, 9]}
+                attendus: {minimum: -3}
+              - valeurs: {mesures: [6, 7, -4]}
+                attendus: {minimum: -4}
+          message: "Vérifie le minimum pour les trois positions et n’oublie pas les nombres négatifs."
+      - texte: "Le programme appelle min()."
+        test:
+          appel: min
+          message: "Utilise la fonction min() pour chercher le minimum."
+    indices:
+      - "La liste de départ est non vide, et le minimum peut se trouver à n’importe quelle position."
+      - "La fonction max() renvoie le plus grand élément ; cherche la fonction qui fait l’inverse."
+    solution: |
+      mesures = [4, -3, 9]
+      minimum = min(mesures)
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l04-ex3
+    type: construire
+    rappel: "Un compteur commence à zéro et augmente chaque fois qu’une valeur correspond au critère."
+    mission: "Compte les occurrences de « G » dans une liste d’acides aminés. La liste peut être vide ; les variantes changent son contenu."
+    code_depart: |
+      sequence = ["A", "G", "C", "G"]
+      frequence = 0
+      for acide in sequence:
+          if acide == "C":
+              frequence += 1
+    objectifs:
+      - texte: "La fréquence de G est correcte pour plusieurs séquences, y compris une liste vide."
+        test:
+          variantes:
+            entrees: [sequence]
+            structures: [if]
+            cas:
+              - valeurs: {sequence: ["A", "G", "C", "G"]}
+                attendus: {frequence: 2}
+              - valeurs: {sequence: ["G", "G", "A"]}
+                attendus: {frequence: 2}
+              - valeurs: {sequence: []}
+                attendus: {frequence: 0}
+          message: "Compte uniquement les éléments égaux à G ; la liste vide contient zéro occurrence."
+      - texte: "frequence augmente dans la boucle."
+        test:
+          dans_boucle:
+            type: for
+            variable: frequence
+            operation: "+"
+            cumul: true
+          message: "Augmente frequence dans le corps de la boucle."
+    indices:
+      - "La comparaison actuelle compte les C au lieu des G."
+      - "La liste vide ne fait aucune répétition : le compteur reste à zéro."
+    solution: |
+      sequence = ["A", "G", "C", "G"]
+      frequence = 0
+      for acide in sequence:
+          if acide == "G":
+              frequence += 1
+    xp: 20
+    source: "chapitre 6"

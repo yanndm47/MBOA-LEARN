@@ -1,0 +1,110 @@
+id: ch06-l01
+titre: if, else
+exercices:
+  - id: ch06-l01-ex1
+    type: reparer
+    rappel: "Une condition if choisit le bloc exécuté quand son test est vrai. else décrit l’autre possibilité."
+    mission: "Répare la condition : une alerte est vraie seulement si la température dépasse strictement le seuil. À température égale au seuil, elle reste fausse."
+    code_depart: |
+      temperature = 24
+      seuil = 25
+      if temperature < seuil:
+          alerte = True
+      else:
+          alerte = False
+    objectifs:
+      - texte: "La condition choisit la bonne branche pour plusieurs températures."
+        test:
+          variantes:
+            entrees: [temperature, seuil]
+            structures: [if]
+            cas:
+              - valeurs: {temperature: 24, seuil: 25}
+                attendus: {alerte: false}
+              - valeurs: {temperature: 25, seuil: 25}
+                attendus: {alerte: false}
+              - valeurs: {temperature: 28, seuil: 25}
+                attendus: {alerte: true}
+          message: "Compare la température au seuil avec le bon sens et traite aussi l’égalité."
+    indices:
+      - "L’alerte doit être vraie du côté des températures supérieures."
+      - "À 25 degrés avec un seuil de 25, la condition demandée n’est pas satisfaite."
+    solution: |
+      temperature = 24
+      seuil = 25
+      if temperature > seuil:
+          alerte = True
+      else:
+          alerte = False
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l01-ex2
+    type: completer
+    rappel: "Le bloc else s’exécute lorsque la condition du if est fausse."
+    mission: "Complète les branches pour afficher exactement « Température élevée » au-dessus de 30, et « Température normale » dans les autres cas. Le programme doit fonctionner pour plusieurs températures."
+    code_depart: |
+      temperature = 30
+      if temperature > 30:
+          print("Température normale")
+      else:
+          print("Température élevée")
+    objectifs:
+      - texte: "Les deux branches affichent le message correspondant."
+        test:
+          variantes:
+            entrees: [temperature]
+            structures: [if]
+            cas:
+              - valeurs: {temperature: 30}
+                attendus: {sortie: "Température normale"}
+              - valeurs: {temperature: 31}
+                attendus: {sortie: "Température élevée"}
+              - valeurs: {temperature: 18}
+                attendus: {sortie: "Température normale"}
+          message: "Place le bon affichage dans chaque branche ; 30 n’est pas au-dessus de 30."
+    indices:
+      - "La condition doit rester vraie uniquement quand la température dépasse 30."
+      - "Inverse les deux messages pour qu’ils correspondent à leur branche."
+    solution: |
+      temperature = 30
+      if temperature > 30:
+          print("Température élevée")
+      else:
+          print("Température normale")
+    xp: 10
+    source: "chapitre 6"
+  - id: ch06-l01-ex3
+    type: construire
+    rappel: "Le reste de nombre % 2 vaut 0 pour un entier pair. Une condition if/else peut choisir le message."
+    mission: "Écris un programme qui affiche exactement « Pair » ou « Impair » selon le nombre. Il doit aussi fonctionner avec zéro et des nombres négatifs."
+    code_depart: |
+      nombre = -4
+      if nombre % 2 == 0:
+          print("Impair")
+      else:
+          print("Pair")
+    objectifs:
+      - texte: "Le résultat est correct pour des nombres pairs et impairs."
+        test:
+          variantes:
+            entrees: [nombre]
+            structures: [if]
+            cas:
+              - valeurs: {nombre: -4}
+                attendus: {sortie: "Pair"}
+              - valeurs: {nombre: 7}
+                attendus: {sortie: "Impair"}
+              - valeurs: {nombre: 0}
+                attendus: {sortie: "Pair"}
+          message: "Utilise le reste de la division par 2 et vérifie les deux messages."
+    indices:
+      - "Le reste de la division par 2 est nul pour un entier pair."
+      - "Vérifie quel message se trouve dans la branche vraie."
+    solution: |
+      nombre = -4
+      if nombre % 2 == 0:
+          print("Pair")
+      else:
+          print("Impair")
+    xp: 20
+    source: "chapitre 6"

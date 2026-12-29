@@ -6,9 +6,11 @@ import { evaluateCode } from "../src/python/evaluator";
 import { createRunner, type ExecutionResult } from "../src/python/runner";
 
 interface MessageData {
-  type: "ready" | "load_error" | "result";
+  type: "ready" | "load_error" | "variant_start" | "result";
   id?: number;
   error?: string;
+  caseIndex?: number;
+  context?: string;
   result?: ExecutionResult;
 }
 
@@ -17,6 +19,8 @@ class SimulatedWorker {
   onerror: ((event: ErrorEvent) => void) | null = null;
   terminated = false;
   hang = false;
+  progressOnHang = false;
+  variantStartCount = 0;
 
   constructor(autoReady = true) {
     if (autoReady) {
@@ -29,6 +33,22 @@ class SimulatedWorker {
   }
 
   postMessage(request: { id: number; code: string }): void {
+    if (this.hang && this.progressOnHang) {
+      this.variantStartCount += 1;
+      queueMicrotask(() =>
+        this.onmessage?.(
+          new MessageEvent("message", {
+            data: {
+              type: "variant_start",
+              id: request.id,
+              caseIndex: 1,
+              context: "temperature=26",
+            },
+          }),
+        ),
+      );
+      return;
+    }
     if (!this.hang) {
       queueMicrotask(() =>
         this.onmessage?.(
@@ -407,6 +427,208 @@ print("Tension | 21.346")`,
     expect(truncatedOutput.objectives[0].message).toContain("La sortie a été tronquée.");
   }, 30000);
 
+  it("remplace les entrées par AST et vérifie chaque variante", async () => {
+    const pyodide = await loadPyodide({
+      indexURL: resolve(process.cwd(), "node_modules", "pyodide"),
+    });
+    const variantsObjective: ExerciseObjective = {
+      texte: "Le résultat est correct pour chaque valeur.",
+      test: {
+        variantes: {
+          entrees: ["temperature"],
+          structures: ["if"],
+          cas: [
+            {
+              valeurs: { temperature: 24 },
+              attendus: { alerte: false, sortie: "Température normale" },
+            },
+            {
+              valeurs: { temperature: 25 },
+              attendus: { alerte: false, sortie: "Température normale" },
+            },
+            {
+              valeurs: { temperature: 26 },
+              attendus: { alerte: true, sortie: "Alerte" },
+            },
+          ],
+        },
+        message: "Vérifie la condition.",
+      },
+    };
+    const validVariants = await evaluateCode(
+      pyodide,
+      'temperature = 24\nseuil = 25\nif temperature > seuil:\n    alerte = True\n    print("Alerte")\nelse:\n    alerte = False\n    print("Température normale")\n# temperature = 900\nnote = "temperature = 800"',
+      [variantsObjective],
+    );
+    expect(validVariants.objectives[0].passed).toBe(true);
+
+    const wrongVariantOutput = await evaluateCode(
+      pyodide,
+      "nombre = 1\nprint(nombre)",
+      [
+        {
+          texte: "Chaque variante affiche la sortie demandée.",
+          test: {
+            variantes: {
+              entrees: ["nombre"],
+              cas: [
+                { valeurs: { nombre: 2 }, attendus: { sortie: "3" } },
+                { valeurs: { nombre: 5 }, attendus: { sortie: "5" } },
+              ],
+            },
+            message: "Vérifie la sortie.",
+          },
+        },
+      ],
+    );
+    expect(wrongVariantOutput.objectives[0].passed).toBe(false);
+    expect(wrongVariantOutput.objectives[0].message).toContain("Cas 1 (nombre=2)");
+    expect(wrongVariantOutput.objectives[0].message).toContain(
+      "sortie attendue : 3 ; sortie obtenue : 2",
+    );
+
+    const elifObjective: ExerciseObjective = {
+      texte: "Chaque mention respecte sa branche.",
+      test: {
+        variantes: {
+          entrees: ["note"],
+          structures: ["if", "elif"],
+          cas: [
+            { valeurs: { note: 9 }, attendus: { mention: "À reprendre" } },
+            { valeurs: { note: 10 }, attendus: { mention: "Passable" } },
+            { valeurs: { note: 14 }, attendus: { mention: "Bien" } },
+          ],
+        },
+        message: "Vérifie les seuils.",
+      },
+    };
+    const elifResult = await evaluateCode(
+      pyodide,
+      'note = 9\nif note < 10:\n    mention = "À reprendre"\nelif note < 14:\n    mention = "Passable"\nelse:\n    mention = "Bien"',
+      [elifObjective],
+    );
+    expect(elifResult.objectives[0].passed).toBe(true);
+
+    const wrongVariant = await evaluateCode(
+      pyodide,
+      "valeur = 1\nif valeur == 2:\n    raise ValueError('cas suivant exécuté')\nresultat = valeur",
+      [
+        {
+          texte: "Les variantes donnent le résultat.",
+          test: {
+            variantes: {
+              entrees: ["valeur"],
+              cas: [
+                { valeurs: { valeur: 1 }, attendus: { resultat: 9 } },
+                { valeurs: { valeur: 2 }, attendus: { resultat: 2 } },
+              ],
+            },
+            message: "Vérifie le résultat.",
+          },
+        },
+      ],
+    );
+    expect(wrongVariant.objectives[0].passed).toBe(false);
+    expect(wrongVariant.objectives[0].message).toContain("Cas 1 (valeur=1)");
+    expect(wrongVariant.objectives[0].message).not.toContain("cas suivant exécuté");
+
+    const renamedInput = await evaluateCode(
+      pyodide,
+      "temperature_modifiee = 24\nalerte = temperature_modifiee > 25",
+      [
+        {
+          texte: "L’entrée reste testable.",
+          test: {
+            variantes: {
+              entrees: ["temperature"],
+              cas: [
+                { valeurs: { temperature: 24 }, attendus: { alerte: false } },
+                { valeurs: { temperature: 26 }, attendus: { alerte: true } },
+              ],
+            },
+            message: "Vérifie l’entrée.",
+          },
+        },
+      ],
+    );
+    expect(renamedInput.objectives[0].passed).toBe(false);
+    expect(renamedInput.objectives[0].message).toContain("temperature");
+    expect(renamedInput.objectives[0].message).toContain("introuvable ou renommée");
+
+    const reassignedInput = await evaluateCode(
+      pyodide,
+      "temperature = 24\ntemperature = 25\nalerte = temperature > 24",
+      [
+        {
+          texte: "L’entrée n’est pas écrasée.",
+          test: {
+            variantes: {
+              entrees: ["temperature"],
+              cas: [
+                { valeurs: { temperature: 24 }, attendus: { alerte: false } },
+                { valeurs: { temperature: 26 }, attendus: { alerte: true } },
+              ],
+            },
+            message: "Ne réaffecte pas l’entrée.",
+          },
+        },
+      ],
+    );
+    expect(reassignedInput.objectives[0].passed).toBe(false);
+    expect(reassignedInput.objectives[0].message).toContain("réaffectée après");
+
+    const unreachableBreak = await evaluateCode(
+      pyodide,
+      "valeurs = [1, 2]\nresultat = []\nfor valeur in valeurs:\n    if False:\n        break\n    resultat.append(valeur)",
+      [
+        {
+          texte: "break est exécuté pour au moins une variante.",
+          test: {
+            variantes: {
+              entrees: ["valeurs"],
+              structures: ["break"],
+              cas: [
+                { valeurs: { valeurs: [1, 2] }, attendus: { resultat: [1, 2] } },
+                { valeurs: { valeurs: [3] }, attendus: { resultat: [3] } },
+              ],
+            },
+            message: "Utilise break dans le cas recherché.",
+          },
+        },
+      ],
+    );
+    expect(unreachableBreak.objectives[0].passed).toBe(false);
+    expect(unreachableBreak.objectives[0].message).toContain(
+      "structure «break» n’a été exécutée",
+    );
+
+    const unreachableContinue = await evaluateCode(
+      pyodide,
+      "valeurs = [0, 2]\ntotal = 0\nfor valeur in valeurs:\n    if False:\n        continue\n    total += valeur",
+      [
+        {
+          texte: "continue est exécuté pour au moins une variante.",
+          test: {
+            variantes: {
+              entrees: ["valeurs"],
+              structures: ["continue"],
+              cas: [
+                { valeurs: { valeurs: [0, 2] }, attendus: { total: 2 } },
+                { valeurs: { valeurs: [0] }, attendus: { total: 0 } },
+              ],
+            },
+            message: "Utilise continue pour ignorer zéro.",
+          },
+        },
+      ],
+    );
+    expect(unreachableContinue.objectives[0].passed).toBe(false);
+    expect(unreachableContinue.objectives[0].message).toContain(
+      "structure «continue» n’a été exécutée",
+    );
+
+  }, 30000);
+
   it("vérifie les tests AST ciblés des listes", async () => {
     const pyodide = await loadPyodide({
       indexURL: resolve(process.cwd(), "node_modules", "pyodide"),
@@ -640,6 +862,44 @@ print("Tension | 21.346")`,
     const recoveredResult = await runner.run("print('après interruption')");
     expect(recoveredResult.error).toBeNull();
     expect(recoveredResult.output).toBe("print('après interruption')");
+  });
+
+  it("applique un délai séparé à chaque cas de variante", async () => {
+    vi.useFakeTimers();
+    const workers: SimulatedWorker[] = [];
+    const runner = createRunner({
+      timeoutMs: 5000,
+      workerFactory: () => {
+        const worker = new SimulatedWorker();
+        worker.hang = workers.length === 0;
+        worker.progressOnHang = true;
+        workers.push(worker);
+        return worker;
+      },
+    });
+    const execution = runner.check("code", [
+      {
+        texte: "Chaque cas a son propre délai.",
+        test: {
+          variantes: {
+            entrees: ["temperature"],
+            cas: [
+              { valeurs: { temperature: 24 }, attendus: { alerte: false } },
+              { valeurs: { temperature: 26 }, attendus: { alerte: true } },
+            ],
+          },
+          message: "Vérifie les variantes.",
+        },
+      },
+    ]);
+
+    await vi.waitFor(() => expect(workers[0].variantStartCount).toBe(1));
+    await vi.advanceTimersByTimeAsync(5000);
+    const result = await execution;
+
+    expect(result.timedOut).toBe(true);
+    expect(result.error).toContain("Cas 1 (temperature=26)");
+    expect(workers[0].terminated).toBe(true);
   });
 
   it("ne compte pas le chargement de Pyodide dans le délai d’exécution", async () => {

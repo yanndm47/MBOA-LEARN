@@ -8,6 +8,7 @@ export type ObjectiveTest =
   | { tranche: { variable: string; source: string }; message: string }
   | { copie_liste: { variable: string; source: string }; message: string }
   | { dans_boucle: LoopObjectiveTest; message: string }
+  | { variantes: VariantObjectiveTest; message: string }
   | { operateur: "+" | "*"; message: string }
   | { notation_scientifique: string; message: string }
   | { print_option: { nom: "end" | "sep"; valeur: string }; message: string }
@@ -32,6 +33,27 @@ export type ExactListValue =
   | null
   | ExactListValue[]
   | { type: "float"; valeur: number };
+
+export type VariantValue =
+  | string
+  | number
+  | boolean
+  | null
+  | VariantValue[]
+  | { [key: string]: VariantValue };
+
+export type VariantStructure = "if" | "elif" | "break" | "continue";
+
+export interface VariantCase {
+  valeurs: Record<string, VariantValue>;
+  attendus: Record<string, VariantValue>;
+}
+
+export interface VariantObjectiveTest {
+  entrees: string[];
+  cas: VariantCase[];
+  structures?: VariantStructure[];
+}
 
 export interface ExerciseObjective {
   texte: string;
@@ -93,6 +115,66 @@ function isExactListValue(value: unknown): value is ExactListValue {
 
 function isExactList(value: unknown): value is ExactListValue[] {
   return Array.isArray(value) && value.every(isExactListValue);
+}
+
+function isVariantValue(value: unknown): value is VariantValue {
+  if (Array.isArray(value)) {
+    return value.every(isVariantValue);
+  }
+  if (isRecord(value)) {
+    return Object.values(value).every(isVariantValue);
+  }
+  return (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "boolean" ||
+    (typeof value === "number" && Number.isFinite(value))
+  );
+}
+
+function isPythonName(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/.test(value);
+}
+
+function isVariantObjectiveTest(value: unknown): value is VariantObjectiveTest {
+  if (
+    !isRecord(value) ||
+    !Array.isArray(value.entrees) ||
+    value.entrees.length === 0 ||
+    !value.entrees.every(isPythonName) ||
+    new Set(value.entrees).size !== value.entrees.length ||
+    !Array.isArray(value.cas) ||
+    value.cas.length < 2 ||
+    (value.structures !== undefined &&
+      (!Array.isArray(value.structures) ||
+        !value.structures.every((structure) =>
+          ["if", "elif", "break", "continue"].includes(String(structure)),
+        ) ||
+        new Set(value.structures).size !== value.structures.length))
+  ) {
+    return false;
+  }
+
+  const inputNames = new Set(value.entrees);
+  return value.cas.every((candidate) => {
+    if (
+      !isRecord(candidate) ||
+      !isRecord(candidate.valeurs) ||
+      !isRecord(candidate.attendus) ||
+      Object.keys(candidate.valeurs).length !== inputNames.size ||
+      Object.keys(candidate.attendus).length === 0 ||
+      !Object.keys(candidate.valeurs).every((name) => inputNames.has(name)) ||
+      !Object.values(candidate.valeurs).every(isVariantValue)
+    ) {
+      return false;
+    }
+
+    return Object.entries(candidate.attendus).every(([name, expected]) =>
+      name === "sortie"
+        ? typeof expected === "string"
+        : isPythonName(name) && isVariantValue(expected),
+    );
+  });
 }
 
 function isLoopObjectiveTest(value: unknown): value is LoopObjectiveTest {
@@ -198,6 +280,7 @@ export function validateLesson(value: unknown): Lesson {
         typeof test.copie_liste.variable === "string" &&
         typeof test.copie_liste.source === "string";
       const isLoopTest = isLoopObjectiveTest(test.dans_boucle);
+      const isVariantsTest = isVariantObjectiveTest(test.variantes);
       const isOperatorTest = test.operateur === "+" || test.operateur === "*";
       const isScientificNotationTest =
         typeof test.notation_scientifique === "string" &&
@@ -220,6 +303,7 @@ export function validateLesson(value: unknown): Lesson {
           isSliceTest,
           isListCopyTest,
           isLoopTest,
+          isVariantsTest,
           isOperatorTest,
           isScientificNotationTest,
           isPrintOptionTest,
@@ -289,6 +373,8 @@ export function validateLesson(value: unknown): Lesson {
         };
       } else if (isLoopObjectiveTest(test.dans_boucle)) {
         validatedTest = { dans_boucle: test.dans_boucle, message };
+      } else if (isVariantObjectiveTest(test.variantes)) {
+        validatedTest = { variantes: test.variantes, message };
       } else if (test.operateur === "+" || test.operateur === "*") {
         validatedTest = { operateur: test.operateur, message };
       } else if (

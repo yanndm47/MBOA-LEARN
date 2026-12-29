@@ -23,9 +23,11 @@ interface WorkerRequest {
 }
 
 interface WorkerResponse {
-  type: "ready" | "load_error" | "result";
+  type: "ready" | "load_error" | "variant_start" | "result";
   id?: number;
   error?: string;
+  caseIndex?: number;
+  context?: string;
   result?: ExecutionResult;
 }
 
@@ -52,6 +54,7 @@ interface PendingRequest {
   id: number;
   resolve(result: ExecutionResult): void;
   timer: ReturnType<typeof setTimeout>;
+  timeoutContext?: string;
 }
 
 export function createRunner(options: RunnerOptions = {}): PythonRunner {
@@ -63,8 +66,8 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
       }));
   const timeoutMs = options.timeoutMs ?? 5000;
   const timeoutSeconds = Math.ceil(timeoutMs / 1000);
-  const timeoutMessage =
-    `Exécution interrompue après ${timeoutSeconds} ` +
+  const timeoutMessage = (context?: string) =>
+    `${context ? `${context} : ` : ""}Exécution interrompue après ${timeoutSeconds} ` +
     `${timeoutSeconds === 1 ? "seconde" : "secondes"}. Vérifie que la boucle se termine.`;
   const listeners = new Set<(status: RunnerStatus) => void>();
   let worker: WorkerLike;
@@ -124,6 +127,30 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
 
       const activeRequest = pending;
       if (
+        data.type === "variant_start" &&
+        activeRequest &&
+        activeRequest.id === data.id
+      ) {
+        activeRequest.timeoutContext =
+          `Cas ${data.caseIndex} (${data.context ?? "entrées inconnues"})`;
+        clearTimeout(activeRequest.timer);
+        activeRequest.timer = setTimeout(() => {
+          if (pending !== activeRequest) {
+            return;
+          }
+          pending = undefined;
+          worker.terminate();
+          activeRequest.resolve({
+            output: "",
+            error: timeoutMessage(activeRequest.timeoutContext),
+            objectives: [],
+            timedOut: true,
+          });
+          startWorker();
+        }, timeoutMs);
+        return;
+      }
+      if (
         data.type === "result" &&
         activeRequest &&
         activeRequest.id === data.id &&
@@ -176,7 +203,7 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
         worker.terminate();
         activeRequest.resolve({
           output: "",
-          error: timeoutMessage,
+          error: timeoutMessage(activeRequest.timeoutContext),
           objectives: [],
           timedOut: true,
         });

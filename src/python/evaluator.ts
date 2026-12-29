@@ -6,14 +6,20 @@ export async function evaluateCode(
   pyodide: PyodideInterface,
   code: string,
   objectives: ExerciseObjective[] = [],
+  onVariantStart?: (caseIndex: number, context: string) => void,
 ): Promise<ExecutionResult> {
   pyodide.globals.set("_mboa_code", code);
   pyodide.globals.set("_mboa_objectives", JSON.stringify(objectives));
+  pyodide.globals.set(
+    "_mboa_variant_started",
+    (caseIndex: number, context: string) => onVariantStart?.(caseIndex, context),
+  );
 
   try {
     const result = await pyodide.runPythonAsync(`
 import ast
 import contextlib
+import copy
 import io
 import json
 import re
@@ -42,15 +48,17 @@ class _MboaCappedOutput(io.StringIO):
             return value + "\\n[Sortie tronquée : limite de 20 000 caractères atteinte.]\\n"
         return value
 
-_mboa_stdout = _MboaCappedOutput()
-_mboa_namespace = {"__builtins__": __builtins__}
 _mboa_results = []
 _mboa_error = None
 _mboa_objective_data = json.loads(_mboa_objectives)
 _mboa_loop_counts = {}
+_mboa_structure_hits = set()
 
 def _mboa_record_loop(loop_id):
     _mboa_loop_counts[loop_id] = _mboa_loop_counts.get(loop_id, 0) + 1
+
+def _mboa_record_structure(name):
+    _mboa_structure_hits.add(name)
 
 class _MboaLoopInstrumenter(ast.NodeTransformer):
     def __init__(self):
@@ -76,6 +84,89 @@ class _MboaLoopInstrumenter(ast.NodeTransformer):
 
     def visit_While(self, node):
         return self._instrument(node)
+
+class _MboaStructureInstrumenter(ast.NodeTransformer):
+    def __init__(self):
+        self.visiting_elif = False
+
+    def _visit_statements(self, statements):
+        transformed = []
+        for statement in statements:
+            result = self.visit(statement)
+            if isinstance(result, list):
+                transformed.extend(result)
+            elif result is not None:
+                transformed.append(result)
+        return transformed
+
+    def _marker(self, name, node):
+        return ast.copy_location(
+            ast.Expr(
+                value=ast.Call(
+                    func=ast.Name(id="_mboa_record_structure", ctx=ast.Load()),
+                    args=[ast.Constant(value=name)],
+                    keywords=[],
+                )
+            ),
+            node,
+        )
+
+    def visit_If(self, node):
+        is_elif = self.visiting_elif
+        self.visiting_elif = False
+        node.test = self.visit(node.test)
+        node.body = self._visit_statements(node.body)
+        node.body.insert(0, self._marker("elif" if is_elif else "if", node))
+
+        original_orelse = node.orelse
+        node.orelse = []
+        for statement in original_orelse:
+            if isinstance(statement, ast.If) and statement.col_offset == node.col_offset:
+                self.visiting_elif = True
+            result = self.visit(statement)
+            if isinstance(result, list):
+                node.orelse.extend(result)
+            elif result is not None:
+                node.orelse.append(result)
+            self.visiting_elif = False
+        return node
+
+    def visit_Break(self, node):
+        return [self._marker("break", node), node]
+
+    def visit_Continue(self, node):
+        return [self._marker("continue", node), node]
+
+def _mboa_run(tree, instrument_loops, instrument_structures):
+    global _mboa_loop_counts, _mboa_structure_hits
+    _mboa_stdout = _MboaCappedOutput()
+    _mboa_namespace = {"__builtins__": __builtins__}
+    _mboa_loop_counts = {}
+    _mboa_structure_hits = set()
+    _mboa_namespace["_mboa_record_loop"] = _mboa_record_loop
+    _mboa_namespace["_mboa_record_structure"] = _mboa_record_structure
+    _mboa_tree = copy.deepcopy(tree)
+    if instrument_loops:
+        _mboa_tree = _MboaLoopInstrumenter().visit(_mboa_tree)
+    if instrument_structures:
+        _mboa_tree = _MboaStructureInstrumenter().visit(_mboa_tree)
+    ast.fix_missing_locations(_mboa_tree)
+    _mboa_error = None
+    try:
+        with contextlib.redirect_stdout(_mboa_stdout):
+            exec(compile(_mboa_tree, "<mboa-exercice>", "exec"), _mboa_namespace)
+    except Exception as _mboa_exception:
+        _mboa_error = str(_mboa_exception) or type(_mboa_exception).__name__
+
+    return {
+        "namespace": _mboa_namespace,
+        "tree": _mboa_tree,
+        "output": _mboa_stdout.getvalue(),
+        "truncated": _mboa_stdout.truncated,
+        "error": _mboa_error,
+        "loop_counts": _mboa_loop_counts.copy(),
+        "structure_hits": _mboa_structure_hits.copy(),
+    }
 
 def _mboa_decode_expected(value):
     if isinstance(value, list):
@@ -297,30 +388,233 @@ def _mboa_is_independent_copy(value, source):
         and not value.args
     )
 
+def _mboa_initial_assignments(tree, names):
+    assignments = {}
+    for statement in tree.body:
+        if (
+            isinstance(statement, ast.Assign)
+            and len(statement.targets) == 1
+            and isinstance(statement.targets[0], ast.Name)
+        ):
+            name = statement.targets[0].id
+            if name in names and name not in assignments:
+                assignments[name] = statement
+        elif (
+            isinstance(statement, ast.AnnAssign)
+            and isinstance(statement.target, ast.Name)
+            and statement.value is not None
+        ):
+            name = statement.target.id
+            if name in names and name not in assignments:
+                assignments[name] = statement
+    return assignments
+
+def _mboa_write_targets(statement):
+    if isinstance(statement, ast.Assign):
+        return statement.targets
+    if isinstance(statement, (ast.AnnAssign, ast.AugAssign)):
+        return [statement.target]
+    if isinstance(statement, (ast.For, ast.AsyncFor)):
+        return [statement.target]
+    if isinstance(statement, ast.NamedExpr):
+        return [statement.target]
+    if isinstance(statement, (ast.With, ast.AsyncWith)):
+        return [
+            item.optional_vars
+            for item in statement.items
+            if item.optional_vars is not None
+        ]
+    return []
+
+def _mboa_reassigned_input(tree, name, initial_assignment):
+    return any(
+        statement is not initial_assignment
+        and any(_mboa_target_contains_name(target, name)
+                for target in _mboa_write_targets(statement))
+        for statement in ast.walk(tree)
+    )
+
+def _mboa_variant_context(values):
+    return ", ".join(
+        name + "=" + repr(value)
+        for name, value in values.items()
+    )
+
+def _mboa_visible_output(value):
+    return (
+        value
+        .replace(" ", "·")
+        .replace("\\t", "⇥")
+        .replace("\\n", "↵")
+        .replace("\\r", "␍")
+    )
+
+def _mboa_check_variants(variant_test, original_tree, objective, instrument_loops):
+    _mboa_cases = variant_test["cas"]
+    _mboa_first_context = _mboa_variant_context(_mboa_cases[0]["valeurs"])
+    _mboa_assignments = _mboa_initial_assignments(
+        original_tree,
+        variant_test["entrees"],
+    )
+    for _mboa_name in variant_test["entrees"]:
+        _mboa_assignment = _mboa_assignments.get(_mboa_name)
+        if _mboa_assignment is None:
+            return (
+                False,
+                "Variable d’entrée «" + _mboa_name
+                + "» introuvable ou renommée dans une affectation initiale. "
+                + "Cas " + _mboa_first_context + ".",
+            )
+        if _mboa_reassigned_input(original_tree, _mboa_name, _mboa_assignment):
+            return (
+                False,
+                "L’entrée «" + _mboa_name
+                + "» est réaffectée après son initialisation ; la variante "
+                + _mboa_first_context + " ne peut pas vérifier sa valeur.",
+            )
+
+    _mboa_required_structures = set(variant_test.get("structures", []))
+    _mboa_reached_structures = set()
+    for _mboa_case_index, _mboa_case in enumerate(_mboa_cases, start=1):
+        _mboa_values = _mboa_case["valeurs"]
+        _mboa_context = _mboa_variant_context(_mboa_values)
+        _mboa_variant_started(_mboa_case_index, _mboa_context)
+        _mboa_variant_tree = copy.deepcopy(original_tree)
+        _mboa_variant_assignments = _mboa_initial_assignments(
+            _mboa_variant_tree,
+            variant_test["entrees"],
+        )
+        try:
+            for _mboa_name in variant_test["entrees"]:
+                _mboa_variant_assignments[_mboa_name].value = ast.parse(
+                    repr(_mboa_values[_mboa_name]),
+                    mode="eval",
+                ).body
+        except (SyntaxError, ValueError, TypeError) as _mboa_exception:
+            return (
+                False,
+                "Cas " + str(_mboa_case_index) + " (" + _mboa_context
+                + ") : valeur d’entrée impossible à utiliser : "
+                + str(_mboa_exception) + ".",
+            )
+
+        _mboa_run_result = _mboa_run(
+            _mboa_variant_tree,
+            instrument_loops,
+            bool(_mboa_required_structures),
+        )
+        if _mboa_run_result["error"] is not None:
+            return (
+                False,
+                "Cas " + str(_mboa_case_index) + " (" + _mboa_context
+                + ") : l’exécution a échoué : " + _mboa_run_result["error"],
+            )
+        _mboa_reached_structures.update(_mboa_run_result["structure_hits"])
+
+        for _mboa_name, _mboa_expected in _mboa_case["attendus"].items():
+            if _mboa_name == "sortie":
+                _mboa_expected_output = _mboa_expected.strip()
+                _mboa_actual_output = _mboa_run_result["output"].strip()
+                if (
+                    _mboa_run_result["truncated"]
+                    or _mboa_actual_output != _mboa_expected_output
+                ):
+                    if _mboa_run_result["truncated"]:
+                        _mboa_detail = "la sortie a été tronquée"
+                    else:
+                        _mboa_detail = (
+                            "sortie attendue : "
+                            + _mboa_visible_output(_mboa_expected_output)
+                            + " ; sortie obtenue : "
+                            + _mboa_visible_output(_mboa_actual_output)
+                        )
+                    return (
+                        False,
+                        "Cas " + str(_mboa_case_index) + " (" + _mboa_context
+                        + ") : " + _mboa_detail + ".",
+                    )
+                continue
+
+            if _mboa_name not in _mboa_run_result["namespace"]:
+                return (
+                    False,
+                    "Cas " + str(_mboa_case_index) + " (" + _mboa_context
+                    + ") : variable résultat «" + _mboa_name
+                    + "» introuvable.",
+                )
+            _mboa_actual = _mboa_run_result["namespace"][_mboa_name]
+            _mboa_expected_value = _mboa_decode_expected(_mboa_expected)
+            if isinstance(_mboa_expected_value, list):
+                _mboa_matches = _mboa_lists_equal(
+                    _mboa_actual,
+                    _mboa_expected_value,
+                )
+            else:
+                _mboa_matches = _mboa_actual == _mboa_expected_value
+            if not _mboa_matches:
+                return (
+                    False,
+                    "Cas " + str(_mboa_case_index) + " (" + _mboa_context
+                    + ") : «" + _mboa_name + "» attendu "
+                    + repr(_mboa_expected_value) + ", obtenu "
+                    + repr(_mboa_actual) + ".",
+                )
+
+    _mboa_missing_structures = (
+        _mboa_required_structures - _mboa_reached_structures
+    )
+    if _mboa_missing_structures:
+        _mboa_name = sorted(_mboa_missing_structures)[0]
+        return (
+            False,
+            "La structure «" + _mboa_name
+            + "» n’a été exécutée dans aucune variante.",
+        )
+    return True, objective.get("message", "Objectif réussi.")
+
+_mboa_original_tree = None
+_mboa_tree = None
+_mboa_namespace = {}
+_mboa_output = ""
+_mboa_truncated = False
+_mboa_initial_loop_counts = {}
 try:
-    _mboa_tree = ast.parse(_mboa_code)
+    _mboa_original_tree = ast.parse(_mboa_code)
     _mboa_has_loop_tests = any(
         "dans_boucle" in objective["test"]
         for objective in _mboa_objective_data
     )
-    if _mboa_has_loop_tests:
-        _mboa_namespace["_mboa_record_loop"] = _mboa_record_loop
-        _mboa_tree = _MboaLoopInstrumenter().visit(_mboa_tree)
-        ast.fix_missing_locations(_mboa_tree)
-    with contextlib.redirect_stdout(_mboa_stdout):
-        exec(compile(_mboa_tree, "<mboa-exercice>", "exec"), _mboa_namespace)
+    _mboa_initial_run = _mboa_run(_mboa_original_tree, _mboa_has_loop_tests, False)
+    _mboa_tree = _mboa_initial_run["tree"]
+    _mboa_namespace = _mboa_initial_run["namespace"]
+    _mboa_output = _mboa_initial_run["output"]
+    _mboa_truncated = _mboa_initial_run["truncated"]
+    _mboa_initial_loop_counts = _mboa_initial_run["loop_counts"]
+    _mboa_error = _mboa_initial_run["error"]
 except Exception as _mboa_exception:
     _mboa_error = str(_mboa_exception) or type(_mboa_exception).__name__
 
-_mboa_output = _mboa_stdout.getvalue()
-_mboa_truncated = _mboa_stdout.truncated
-if _mboa_error is None:
-    for _mboa_index, _mboa_objective in enumerate(_mboa_objective_data):
+for _mboa_index, _mboa_objective in enumerate(_mboa_objective_data):
         _mboa_test = _mboa_objective["test"]
+        if _mboa_error is not None and "variantes" not in _mboa_test:
+            continue
         _mboa_message = _mboa_test.get("message", "Objectif non atteint.")
         _mboa_passed = False
 
-        if "variable" in _mboa_test:
+        if "variantes" in _mboa_test:
+            if _mboa_original_tree is None:
+                _mboa_message = (
+                    "Le code Python ne peut pas être analysé pour remplacer "
+                    "les entrées des variantes : " + _mboa_error
+                )
+            else:
+                _mboa_passed, _mboa_message = _mboa_check_variants(
+                    _mboa_test["variantes"],
+                    _mboa_original_tree,
+                    _mboa_objective,
+                    _mboa_has_loop_tests,
+                )
+        elif "variable" in _mboa_test:
             _mboa_name = _mboa_test["variable"]
             _mboa_passed = (
                 _mboa_name in _mboa_namespace
@@ -427,7 +721,7 @@ if _mboa_error is None:
             _mboa_passed = _mboa_dans_boucle(
                 _mboa_tree,
                 _mboa_test["dans_boucle"],
-                _mboa_loop_counts,
+                _mboa_initial_loop_counts,
             )
         elif "operateur" in _mboa_test:
             _mboa_operator_type = {
@@ -540,5 +834,6 @@ json.dumps({
   } finally {
     pyodide.globals.delete("_mboa_code");
     pyodide.globals.delete("_mboa_objectives");
+    pyodide.globals.delete("_mboa_variant_started");
   }
 }
