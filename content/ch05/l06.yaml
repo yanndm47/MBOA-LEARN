@@ -1,0 +1,109 @@
+id: ch05-l06
+titre: while
+exercices:
+  - id: ch05-l06-ex1
+    type: reparer
+    rappel: "Une boucle while se répète tant que sa condition est vraie. Une valeur mise à jour dans la boucle peut rendre la condition fausse."
+    mission: "Répare la boucle pour qu’elle affiche exactement 0, 1 et 2, puis s’arrête."
+    code_depart: |
+      compteur = 0
+      while compteur < 3:
+          print(compteur)
+    objectifs:
+      - texte: "print() s’exécute dans une boucle while."
+        test:
+          dans_boucle:
+            type: while
+            appel: print
+          message: "Garde l’affichage dans le corps de la boucle while."
+      - texte: "compteur avance dans la boucle."
+        test:
+          dans_boucle:
+            type: while
+            variable: compteur
+            operation: "+"
+            cumul: true
+          message: "Mets à jour compteur dans le corps de la boucle."
+      - texte: "La boucle affiche 0, 1 et 2 puis se termine."
+        test:
+          sortie: "0\n1\n2"
+          message: "Vérifie les trois valeurs et l’arrêt de la boucle."
+    indices:
+      - "compteur reste à 0, donc la condition demeure vraie."
+      - "Ajoute une mise à jour de compteur après son affichage."
+    solution: "compteur = 0\nwhile compteur < 3:\n    print(compteur)\n    compteur += 1"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l06-ex2
+    type: completer
+    rappel: "La condition de while est vérifiée avant chaque répétition."
+    mission: "Complète la condition pour afficher exactement 0, 1 et 2, puis arrêter la boucle."
+    code_depart: |
+      compteur = 0
+      while compteur < 0:
+          print(compteur)
+          compteur += 1
+    objectifs:
+      - texte: "print() s’exécute dans une boucle while qui se répète."
+        test:
+          dans_boucle:
+            type: while
+            appel: print
+          message: "La condition doit permettre à la boucle de s’exécuter."
+      - texte: "La sortie contient 0, 1 et 2, puis s’arrête."
+        test:
+          sortie: "0\n1\n2"
+          message: "Choisis une limite qui produit exactement ces trois valeurs."
+    indices:
+      - "La condition actuelle est fausse dès le premier contrôle."
+      - "La boucle doit continuer jusqu’à ce que compteur atteigne 3."
+    solution: "compteur = 0\nwhile compteur < 3:\n    print(compteur)\n    compteur += 1"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l06-ex3
+    type: construire
+    rappel: "La suite de Fibonacci commence par 0 et 1 ; chaque valeur suivante est la somme des deux précédentes."
+    mission: "Construis les sept premières valeurs de Fibonacci avec une boucle while. Affiche exactement : [0, 1, 1, 2, 3, 5, 8]."
+    code_depart: |
+      precedent = 0
+      courant = 1
+      compteur = 0
+      suite = []
+      while compteur < 0:
+          suite.append(precedent)
+          suivant = precedent + courant
+          precedent = courant
+          courant = suivant
+          compteur += 1
+      print(suite)
+    objectifs:
+      - texte: "La suite est construite dans une boucle while qui s’exécute."
+        test:
+          dans_boucle:
+            type: while
+            appel: append
+          message: "Ajoute les valeurs à la suite dans le corps de while."
+      - texte: "Chaque nouvelle valeur est calculée dans la boucle."
+        test:
+          dans_boucle:
+            type: while
+            variable: suivant
+            operation: "+"
+            source: precedent
+          message: "Calcule la nouvelle valeur à partir des deux valeurs précédentes dans la boucle."
+      - texte: "suite contient les sept premières valeurs dans l’ordre."
+        test:
+          liste_exacte:
+            variable: suite
+            attendu: [0, 1, 1, 2, 3, 5, 8]
+          message: "Vérifie le nombre de valeurs et leur ordre."
+      - texte: "La sortie affiche la suite attendue."
+        test:
+          sortie: "[0, 1, 1, 2, 3, 5, 8]"
+          message: "Affiche les sept valeurs de Fibonacci."
+    indices:
+      - "La condition actuelle empêche toute répétition."
+      - "La variable suivant peut recevoir la somme de precedent et courant avant de décaler les valeurs."
+    solution: "precedent = 0\ncourant = 1\ncompteur = 0\nsuite = []\nwhile compteur < 7:\n    suite.append(precedent)\n    suivant = precedent + courant\n    precedent = courant\n    courant = suivant\n    compteur += 1\nprint(suite)"
+    xp: 20
+    source: "chapitre 5"

@@ -64,12 +64,12 @@ export const catalogue: CatalogueChapter[] = [
     "Copier sans piège",
   ]),
   createChapter(5, "Foumban", "Boucles", [
-    "Répéter une action",
-    "Parcourir une liste",
-    "Compter les répétitions",
-    "Accumuler un total",
-    "Arrêter une répétition",
-    "Mini-projet : faire un bilan",
+    "for",
+    "range et indices",
+    "Accumuler",
+    "Boucles imbriquées",
+    "Comparaisons",
+    "while",
   ]),
   createChapter(6, "Yaoundé", "Tests", [
     "Comparer des valeurs",

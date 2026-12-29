@@ -1,0 +1,114 @@
+id: ch05-l03
+titre: Accumuler
+exercices:
+  - id: ch05-l03-ex1
+    type: reparer
+    rappel: "Pour additionner une série, initialise l’accumulateur avant la boucle et ajoute chaque valeur dans son corps."
+    mission: "Répare l’emplacement de la réinitialisation pour que total vaille 55 après l’addition des mesures 12, 18 et 25."
+    code_depart: |
+      mesures = [12, 18, 25]
+      total = 0
+      for mesure in mesures:
+          total = 0
+          total += mesure
+      print(total)
+    objectifs:
+      - texte: "total accumule chaque mesure dans la boucle."
+        test:
+          dans_boucle:
+            type: for
+            variable: total
+            operation: "+"
+            source: mesure
+            cumul: true
+          message: "Garde l’accumulateur et ajoute chaque mesure dans la boucle."
+      - texte: "total vaut 55 après le parcours."
+        test:
+          variable: total
+          attendu: 55
+          message: "L’accumulateur ne doit pas être remis à zéro à chaque tour."
+      - texte: "La sortie affiche 55."
+        test:
+          sortie: "55"
+          message: "Affiche le total des trois mesures."
+    indices:
+      - "total est remis à zéro à chaque répétition."
+      - "L’initialisation doit avoir lieu avant le début de la boucle."
+    solution: "mesures = [12, 18, 25]\ntotal = 0\nfor mesure in mesures:\n    total += mesure\nprint(total)"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l03-ex2
+    type: completer
+    rappel: "L’instruction total += valeur conserve le total précédent et y ajoute la valeur du tour."
+    mission: "Complète l’accumulation pour afficher exactement le total des lectures : 42."
+    code_depart: |
+      lectures = [9, 14, 19]
+      total = 0
+      for lecture in lectures:
+          total += 0
+      print(total)
+    objectifs:
+      - texte: "total utilise chaque lecture dans une accumulation for."
+        test:
+          dans_boucle:
+            type: for
+            variable: total
+            operation: "+"
+            source: lecture
+            cumul: true
+          message: "Ajoute la valeur du tour à total dans le corps de la boucle."
+      - texte: "total vaut 42."
+        test:
+          variable: total
+          attendu: 42
+          message: "Vérifie que chaque lecture contribue au résultat."
+      - texte: "La sortie affiche 42."
+        test:
+          sortie: "42"
+          message: "Affiche le total calculé par la boucle."
+    indices:
+      - "L’expression actuelle ajoute zéro au total."
+      - "Utilise la variable lecture à chaque tour."
+    solution: "lectures = [9, 14, 19]\ntotal = 0\nfor lecture in lectures:\n    total += lecture\nprint(total)"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l03-ex3
+    type: construire
+    rappel: "La moyenne est le total des mesures divisé par leur nombre ; la boucle peut calculer le total sans sum()."
+    mission: "Calcule le total de 12, 15 et 18 dans une boucle, puis divise-le par le nombre de mesures. Affiche exactement : Moyenne : 15.0."
+    code_depart: |
+      mesures = [12, 15, 18]
+      total = 0
+      for mesure in mesures:
+          total += mesure
+      moyenne = total / 3
+      print("Moyenne :", moyenne)
+    objectifs:
+      - texte: "total accumule les mesures dans une boucle for."
+        test:
+          dans_boucle:
+            type: for
+            variable: total
+            operation: "+"
+            source: mesure
+            cumul: true
+          message: "Calcule le total en ajoutant chaque mesure dans la boucle."
+      - texte: "total vaut 45."
+        test:
+          variable: total
+          attendu: 45
+          message: "Vérifie le total obtenu après le parcours."
+      - texte: "Le programme appelle len() pour obtenir le nombre de mesures."
+        test:
+          appel: len
+          message: "Utilise le nombre réel d’éléments comme diviseur."
+      - texte: "La sortie affiche Moyenne : 15.0."
+        test:
+          sortie: "Moyenne : 15.0"
+          message: "Divise le total par le nombre de mesures."
+    indices:
+      - "Le total est déjà calculé dans la boucle."
+      - "Remplace la quantité écrite en dur par la longueur de mesures."
+    solution: "mesures = [12, 15, 18]\ntotal = 0\nfor mesure in mesures:\n    total += mesure\nmoyenne = total / len(mesures)\nprint(\"Moyenne :\", moyenne)"
+    xp: 20
+    source: "chapitre 5"

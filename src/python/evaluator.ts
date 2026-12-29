@@ -19,10 +19,63 @@ import json
 import re
 import tokenize
 
-_mboa_stdout = io.StringIO()
+class _MboaCappedOutput(io.StringIO):
+    limit = 20000
+
+    def __init__(self):
+        super().__init__()
+        self.truncated = False
+
+    def write(self, text):
+        remaining = self.limit - self.tell()
+        if remaining <= 0:
+            self.truncated = True
+        else:
+            super().write(text[:remaining])
+            if len(text) > remaining:
+                self.truncated = True
+        return len(text)
+
+    def getvalue(self):
+        value = super().getvalue()
+        if self.truncated:
+            return value + "\\n[Sortie tronquée : limite de 20 000 caractères atteinte.]\\n"
+        return value
+
+_mboa_stdout = _MboaCappedOutput()
 _mboa_namespace = {"__builtins__": __builtins__}
 _mboa_results = []
 _mboa_error = None
+_mboa_objective_data = json.loads(_mboa_objectives)
+_mboa_loop_counts = {}
+
+def _mboa_record_loop(loop_id):
+    _mboa_loop_counts[loop_id] = _mboa_loop_counts.get(loop_id, 0) + 1
+
+class _MboaLoopInstrumenter(ast.NodeTransformer):
+    def __init__(self):
+        self.next_id = 0
+
+    def _instrument(self, node):
+        self.generic_visit(node)
+        loop_id = self.next_id
+        self.next_id += 1
+        node._mboa_loop_id = loop_id
+        record_call = ast.Expr(
+            value=ast.Call(
+                func=ast.Name(id="_mboa_record_loop", ctx=ast.Load()),
+                args=[ast.Constant(value=loop_id)],
+                keywords=[],
+            )
+        )
+        node.body.insert(0, ast.copy_location(record_call, node.body[0]))
+        return node
+
+    def visit_For(self, node):
+        return self._instrument(node)
+
+    def visit_While(self, node):
+        return self._instrument(node)
 
 def _mboa_decode_expected(value):
     if isinstance(value, list):
@@ -55,26 +108,159 @@ def _mboa_target_contains_name(target, name):
         return any(_mboa_target_contains_name(item, name) for item in target.elts)
     return False
 
+def _mboa_assignment_targets(statement, name):
+    if isinstance(statement, ast.Assign):
+        targets = statement.targets
+    elif isinstance(statement, (ast.AnnAssign, ast.AugAssign)):
+        targets = [statement.target]
+    else:
+        return False
+    return any(_mboa_target_contains_name(target, name) for target in targets)
+
 def _mboa_last_assignment(tree, name):
     found = False
     value = None
     for statement in tree.body:
-        if isinstance(statement, ast.Assign):
-            if any(
-                _mboa_target_contains_name(target, name)
-                for target in statement.targets
-            ):
-                found = True
-                value = statement.value
-        elif isinstance(statement, ast.AnnAssign):
-            if _mboa_target_contains_name(statement.target, name):
-                found = True
-                value = statement.value
-        elif isinstance(statement, ast.AugAssign):
-            if _mboa_target_contains_name(statement.target, name):
-                found = True
-                value = None
+        if _mboa_assignment_targets(statement, name):
+            found = True
+            value = (
+                statement.value
+                if isinstance(statement, (ast.Assign, ast.AnnAssign))
+                else None
+            )
     return found, value
+
+def _mboa_loop_type(loop_type):
+    return ast.For if loop_type == "for" else ast.While
+
+def _mboa_loop_contains(loop, node):
+    return any(
+        candidate is node
+        for statement in loop.body
+        for candidate in ast.walk(statement)
+    )
+
+def _mboa_last_assignment_in_loop(tree, name):
+    assignments = [
+        node
+        for node in ast.walk(tree)
+        if _mboa_assignment_targets(node, name)
+    ]
+    if not assignments:
+        return None, []
+    last_assignment = max(
+        assignments,
+        key=lambda node: (node.lineno, node.col_offset),
+    )
+    containing_loops = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.For, ast.While))
+        and _mboa_loop_contains(node, last_assignment)
+    ]
+    return last_assignment, containing_loops
+
+def _mboa_has_name(node, name):
+    return any(
+        isinstance(candidate, ast.Name) and candidate.id == name
+        for candidate in ast.walk(node)
+    )
+
+def _mboa_operation_matches(statement, loop_test):
+    variable = loop_test["variable"]
+    operation = loop_test["operation"]
+    operation_type = ast.Add if operation == "+" else ast.Mult
+    source = loop_test.get("source")
+    if isinstance(statement, ast.AugAssign):
+        if not (
+            _mboa_assignment_targets(statement, variable)
+            and isinstance(statement.op, operation_type)
+        ):
+            return False
+        if source is not None:
+            return _mboa_has_name(statement.value, source)
+        neutral_value = 0 if operation == "+" else 1
+        return not (
+            isinstance(statement.value, ast.Constant)
+            and statement.value.value == neutral_value
+        )
+    if not isinstance(statement, (ast.Assign, ast.AnnAssign)):
+        return False
+    if not _mboa_assignment_targets(statement, variable):
+        return False
+    value = statement.value
+    if value is None:
+        return False
+    return any(
+        isinstance(node, ast.BinOp)
+        and isinstance(node.op, operation_type)
+        and (
+            not loop_test.get("cumul", False)
+            or _mboa_has_name(node, variable)
+        )
+        and (source is None or _mboa_has_name(node, source))
+        and (
+            source is not None
+            or not (
+                isinstance(node.left, ast.Constant)
+                and node.left.value == (0 if operation == "+" else 1)
+                or isinstance(node.right, ast.Constant)
+                and node.right.value == (0 if operation == "+" else 1)
+            )
+        )
+        for node in ast.walk(value)
+    )
+
+def _mboa_loop_action_matches(loop, tree, loop_test, loop_counts):
+    if loop_counts.get(getattr(loop, "_mboa_loop_id", -1), 0) == 0:
+        return False
+    if "appel" in loop_test:
+        return any(
+            isinstance(node, ast.Call)
+            and (
+                isinstance(node.func, ast.Name)
+                and node.func.id == loop_test["appel"]
+                or isinstance(node.func, ast.Attribute)
+                and node.func.attr == loop_test["appel"]
+            )
+            for statement in loop.body
+            for node in ast.walk(statement)
+        )
+    assignment, containing_loops = _mboa_last_assignment_in_loop(
+        tree,
+        loop_test["variable"],
+    )
+    return (
+        assignment is not None
+        and loop in containing_loops
+        and _mboa_operation_matches(assignment, loop_test)
+    )
+
+def _mboa_nested_loop_action_matches(loop, tree, loop_test, loop_counts, depth):
+    if not isinstance(loop, _mboa_loop_type(loop_test["type"])):
+        return False
+    if depth == 1:
+        return _mboa_loop_action_matches(loop, tree, loop_test, loop_counts)
+    return any(
+        _mboa_nested_loop_action_matches(
+            candidate,
+            tree,
+            loop_test,
+            loop_counts,
+            depth - 1,
+        )
+        for statement in loop.body
+        for candidate in ast.walk(statement)
+        if isinstance(candidate, (ast.For, ast.While))
+    )
+
+def _mboa_dans_boucle(tree, loop_test, loop_counts):
+    depth = loop_test.get("niveau", 1)
+    return any(
+        _mboa_nested_loop_action_matches(node, tree, loop_test, loop_counts, depth)
+        for node in ast.walk(tree)
+        if isinstance(node, _mboa_loop_type(loop_test["type"]))
+    )
 
 def _mboa_is_source_slice(value, source, full_copy=False):
     if not (
@@ -112,15 +298,23 @@ def _mboa_is_independent_copy(value, source):
     )
 
 try:
+    _mboa_tree = ast.parse(_mboa_code)
+    _mboa_has_loop_tests = any(
+        "dans_boucle" in objective["test"]
+        for objective in _mboa_objective_data
+    )
+    if _mboa_has_loop_tests:
+        _mboa_namespace["_mboa_record_loop"] = _mboa_record_loop
+        _mboa_tree = _MboaLoopInstrumenter().visit(_mboa_tree)
+        ast.fix_missing_locations(_mboa_tree)
     with contextlib.redirect_stdout(_mboa_stdout):
-        exec(_mboa_code, _mboa_namespace)
+        exec(compile(_mboa_tree, "<mboa-exercice>", "exec"), _mboa_namespace)
 except Exception as _mboa_exception:
     _mboa_error = str(_mboa_exception) or type(_mboa_exception).__name__
 
 _mboa_output = _mboa_stdout.getvalue()
-_mboa_objective_data = json.loads(_mboa_objectives)
+_mboa_truncated = _mboa_stdout.truncated
 if _mboa_error is None:
-    _mboa_tree = ast.parse(_mboa_code)
     for _mboa_index, _mboa_objective in enumerate(_mboa_objective_data):
         _mboa_test = _mboa_objective["test"]
         _mboa_message = _mboa_test.get("message", "Objectif non atteint.")
@@ -147,29 +341,35 @@ if _mboa_error is None:
         elif "sortie" in _mboa_test:
             _mboa_expected_output = str(_mboa_test["sortie"]).strip()
             _mboa_actual_output = _mboa_output.strip()
-            _mboa_passed = _mboa_actual_output == _mboa_expected_output
+            _mboa_passed = (
+                not _mboa_truncated
+                and _mboa_actual_output == _mboa_expected_output
+            )
             if not _mboa_passed:
-                _mboa_visible_expected = (
-                    _mboa_expected_output
-                    .replace(" ", "·")
-                    .replace("\\t", "⇥")
-                    .replace("\\n", "↵")
-                    .replace("\\r", "␍")
-                )
-                _mboa_visible_actual = (
-                    _mboa_actual_output
-                    .replace(" ", "·")
-                    .replace("\\t", "⇥")
-                    .replace("\\n", "↵")
-                    .replace("\\r", "␍")
-                )
-                _mboa_message += (
-                    " Sortie attendue : "
-                    + _mboa_visible_expected
-                    + " ; sortie obtenue : "
-                    + _mboa_visible_actual
-                    + "."
-                )
+                if _mboa_truncated:
+                    _mboa_message += " La sortie a été tronquée."
+                else:
+                    _mboa_visible_expected = (
+                        _mboa_expected_output
+                        .replace(" ", "·")
+                        .replace("\\t", "⇥")
+                        .replace("\\n", "↵")
+                        .replace("\\r", "␍")
+                    )
+                    _mboa_visible_actual = (
+                        _mboa_actual_output
+                        .replace(" ", "·")
+                        .replace("\\t", "⇥")
+                        .replace("\\n", "↵")
+                        .replace("\\r", "␍")
+                    )
+                    _mboa_message += (
+                        " Sortie attendue : "
+                        + _mboa_visible_expected
+                        + " ; sortie obtenue : "
+                        + _mboa_visible_actual
+                        + "."
+                    )
         elif "code_utilise" in _mboa_test:
             _mboa_names = {
                 _mboa_node.id
@@ -222,6 +422,12 @@ if _mboa_error is None:
                 and type(_mboa_namespace[_mboa_variable]) is list
                 and type(_mboa_namespace[_mboa_source]) is list
                 and _mboa_namespace[_mboa_variable] is not _mboa_namespace[_mboa_source]
+            )
+        elif "dans_boucle" in _mboa_test:
+            _mboa_passed = _mboa_dans_boucle(
+                _mboa_tree,
+                _mboa_test["dans_boucle"],
+                _mboa_loop_counts,
             )
         elif "operateur" in _mboa_test:
             _mboa_operator_type = {

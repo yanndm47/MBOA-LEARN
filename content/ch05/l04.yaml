@@ -1,0 +1,88 @@
+id: ch05-l04
+titre: Boucles imbriquées
+exercices:
+  - id: ch05-l04-ex1
+    type: reparer
+    rappel: "Dans deux boucles imbriquées, le bloc de la boucle intérieure est indenté à l’intérieur du bloc extérieur."
+    mission: "Répare l’indentation pour afficher exactement deux rangées de trois étoiles :\n***\n***"
+    code_depart: |
+      for rangee in range(2):
+          for position in range(3):
+          print("*", end="")
+          print()
+    objectifs:
+      - texte: "print() s’exécute dans deux boucles for imbriquées."
+        test:
+          dans_boucle:
+            type: for
+            appel: print
+            niveau: 2
+          message: "Indente l’affichage dans le corps de la boucle intérieure."
+      - texte: "La sortie forme deux rangées de trois étoiles."
+        test:
+          sortie: "***\n***"
+          message: "Vérifie le nombre de rangées et d’étoiles."
+    indices:
+      - "La ligne print(\"*\") doit être dans la boucle position."
+      - "La ligne print() commence une nouvelle rangée après la boucle intérieure."
+    solution: "for rangee in range(2):\n    for position in range(3):\n        print(\"*\", end=\"\")\n    print()"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l04-ex2
+    type: completer
+    rappel: "Une boucle intérieure peut répéter un symbole selon la rangée, puis la boucle extérieure passe à la rangée suivante."
+    mission: "Complète l’affichage pour dessiner exactement ce triangle :\n*\n**\n***"
+    code_depart: |
+      for rang in range(1, 4):
+          print("*" * rang)
+    objectifs:
+      - texte: "print() s’exécute dans deux boucles for imbriquées."
+        test:
+          dans_boucle:
+            type: for
+            appel: print
+            niveau: 2
+          message: "Répète l’affichage des étoiles dans une boucle intérieure."
+      - texte: "La sortie forme un triangle de trois rangées."
+        test:
+          sortie: "*\n**\n***"
+          message: "Chaque rangée doit contenir une étoile de plus que la précédente."
+    indices:
+      - "La boucle extérieure parcourt déjà les trois rangées."
+      - "Ajoute une boucle intérieure qui affiche une étoile à chaque répétition."
+    solution: "for rang in range(1, 4):\n    for position in range(rang):\n        print(\"*\", end=\"\")\n    print()"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l04-ex3
+    type: construire
+    rappel: "Pour parcourir une matrice, une boucle visite chaque rangée et une boucle intérieure visite ses valeurs."
+    mission: "Parcours la matrice et affiche exactement ses valeurs, une rangée par ligne :\n4 7\n2 9"
+    code_depart: |
+      matrice = [[4, 7], [2, 9]]
+      for rangee in matrice:
+          texte = ""
+          for valeur in rangee:
+              pass
+      print(matrice[0])
+      print(matrice[1])
+    objectifs:
+      - texte: "texte assemble les valeurs dans deux boucles for imbriquées."
+        test:
+          dans_boucle:
+            type: for
+            variable: texte
+            operation: "+"
+            source: valeur
+            cumul: true
+            niveau: 2
+          message: "Ajoute chaque valeur à texte dans le corps de la boucle intérieure."
+      - texte: "La sortie affiche les deux rangées de la matrice."
+        test:
+          sortie: "4 7\n2 9"
+          message: "Affiche les valeurs séparées par un espace, une rangée par ligne."
+    indices:
+      - "La boucle intérieure reçoit une rangée à la fois."
+      - "Convertis chaque valeur en texte, ajoute-la à texte, puis enlève le dernier espace avant l’affichage."
+    solution: "matrice = [[4, 7], [2, 9]]\nfor rangee in matrice:\n    texte = \"\"\n    for valeur in rangee:\n        texte += str(valeur) + \" \"\n    print(texte[:-1])"
+    xp: 20
+    source: "chapitre 5"

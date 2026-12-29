@@ -276,6 +276,135 @@ print("Tension | 21.346")`,
     expect(whitespaceResult.objectives[1].message).toContain(
       "Sortie attendue : Entête↵A·B↵Fin ; sortie obtenue : Entête↵A··B↵Fin.",
     );
+
+    const printInLoopObjective: ExerciseObjective = {
+      texte: "print() est exécuté dans la boucle for.",
+      test: {
+        dans_boucle: { type: "for", appel: "print" },
+        message: "Place l’affichage dans le corps de la boucle.",
+      },
+    };
+    const loopPrintResult = await evaluateCode(
+      pyodide,
+      'for valeur in [2, 3]:\n    print(valeur)',
+      [printInLoopObjective],
+    );
+    const emptyLoopResult = await evaluateCode(
+      pyodide,
+      'for valeur in []:\n    print(valeur)\nprint("2")',
+      [printInLoopObjective],
+    );
+    const outsidePrintResult = await evaluateCode(
+      pyodide,
+      "for valeur in [2]:\n    pass\nprint(valeur)",
+      [printInLoopObjective],
+    );
+    expect(loopPrintResult.objectives[0].passed).toBe(true);
+    expect(emptyLoopResult.objectives[0].passed).toBe(false);
+    expect(outsidePrintResult.objectives[0].passed).toBe(false);
+
+    const accumulationObjective: ExerciseObjective = {
+      texte: "total est calculé dans la boucle avec chaque mesure.",
+      test: {
+        dans_boucle: {
+          type: "for",
+          variable: "total",
+          operation: "+",
+          source: "mesure",
+          cumul: true,
+        },
+        message: "Accumule chaque mesure dans la boucle.",
+      },
+    };
+    const augmentedAccumulationResult = await evaluateCode(
+      pyodide,
+      "total = 0\nfor mesure in [10, 20, 25]:\n    total += mesure",
+      [accumulationObjective],
+    );
+    const assignedAccumulationResult = await evaluateCode(
+      pyodide,
+      "total = 0\nfor mesure in [10, 20, 25]:\n    total = total + mesure",
+      [accumulationObjective],
+    );
+    const overwrittenAccumulationResult = await evaluateCode(
+      pyodide,
+      "total = 0\nfor mesure in [10, 20, 25]:\n    total += mesure\ntotal = 55",
+      [accumulationObjective],
+    );
+    const noEffectAccumulationResult = await evaluateCode(
+      pyodide,
+      "total = 0\nfor mesure in [10, 20, 25]:\n    total += 0\ntotal = 55",
+      [accumulationObjective],
+    );
+    const emptyAccumulationResult = await evaluateCode(
+      pyodide,
+      "total = 55\nfor mesure in []:\n    total += mesure",
+      [accumulationObjective],
+    );
+    const noEffectWithoutReassignmentResult = await evaluateCode(
+      pyodide,
+      "total = 0\nfor mesure in [10, 20, 25]:\n    total += 0",
+      [accumulationObjective],
+    );
+    expect(augmentedAccumulationResult.objectives[0].passed).toBe(true);
+    expect(assignedAccumulationResult.objectives[0].passed).toBe(true);
+    expect(overwrittenAccumulationResult.objectives[0].passed).toBe(false);
+    expect(noEffectAccumulationResult.objectives[0].passed).toBe(false);
+    expect(emptyAccumulationResult.objectives[0].passed).toBe(false);
+    expect(noEffectWithoutReassignmentResult.objectives[0].passed).toBe(false);
+
+    const nestedLoopObjective: ExerciseObjective = {
+      texte: "L’affichage est dans deux boucles for imbriquées.",
+      test: {
+        dans_boucle: { type: "for", appel: "print", niveau: 2 },
+        message: "Place l’affichage dans la boucle interne.",
+      },
+    };
+    const nestedLoopResult = await evaluateCode(
+      pyodide,
+      "for ligne in [1, 2]:\n    for colonne in [1, 2]:\n        print(ligne, colonne)",
+      [nestedLoopObjective],
+    );
+    const singleLoopResult = await evaluateCode(
+      pyodide,
+      "for ligne in [1, 2]:\n    print(ligne)",
+      [nestedLoopObjective],
+    );
+    expect(nestedLoopResult.objectives[0].passed).toBe(true);
+    expect(singleLoopResult.objectives[0].passed).toBe(false);
+
+    const whilePrintResult = await evaluateCode(
+      pyodide,
+      "compteur = 0\nwhile compteur < 2:\n    print(compteur)\n    compteur += 1",
+      [
+        {
+          texte: "print() est exécuté dans la boucle while.",
+          test: {
+            dans_boucle: { type: "while", appel: "print" },
+            message: "Place l’affichage dans le corps de while.",
+          },
+        },
+      ],
+    );
+    expect(whilePrintResult.objectives[0].passed).toBe(true);
+
+    const truncatedOutput = await evaluateCode(
+      pyodide,
+      'print("x" * 20000)',
+      [
+        {
+          texte: "Une sortie tronquée ne valide pas cet objectif.",
+          test: {
+            sortie: `${"x".repeat(20000)}\n[Sortie tronquée : limite de 20 000 caractères atteinte.]`,
+            message: "La sortie dépasse la limite.",
+          },
+        },
+      ],
+    );
+    expect(truncatedOutput.output).toContain("Sortie tronquée");
+    expect(truncatedOutput.output.length).toBeLessThan(20100);
+    expect(truncatedOutput.objectives[0].passed).toBe(false);
+    expect(truncatedOutput.objectives[0].message).toContain("La sortie a été tronquée.");
   }, 30000);
 
   it("vérifie les tests AST ciblés des listes", async () => {
@@ -502,9 +631,15 @@ print("Tension | 21.346")`,
     const result = await execution;
 
     expect(result.timedOut).toBe(true);
+    expect(result.error).toBe(
+      "Exécution interrompue après 5 secondes. Vérifie que la boucle se termine.",
+    );
     expect(workers[0].terminated).toBe(true);
     await vi.waitFor(() => expect(runner.status).toBe("ready"));
     expect(workers).toHaveLength(2);
+    const recoveredResult = await runner.run("print('après interruption')");
+    expect(recoveredResult.error).toBeNull();
+    expect(recoveredResult.output).toBe("print('après interruption')");
   });
 
   it("ne compte pas le chargement de Pyodide dans le délai d’exécution", async () => {

@@ -7,11 +7,23 @@ export type ObjectiveTest =
   | { appel: string; message: string }
   | { tranche: { variable: string; source: string }; message: string }
   | { copie_liste: { variable: string; source: string }; message: string }
+  | { dans_boucle: LoopObjectiveTest; message: string }
   | { operateur: "+" | "*"; message: string }
   | { notation_scientifique: string; message: string }
   | { print_option: { nom: "end" | "sep"; valeur: string }; message: string }
   | { f_string: true; message: string }
   | { format_spec: string; message: string };
+
+export type LoopObjectiveTest =
+  | { type: "for" | "while"; appel: string; niveau?: number }
+  | {
+      type: "for" | "while";
+      variable: string;
+      operation: "+" | "*";
+      source?: string;
+      cumul?: boolean;
+      niveau?: number;
+    };
 
 export type ExactListValue =
   | string
@@ -81,6 +93,34 @@ function isExactListValue(value: unknown): value is ExactListValue {
 
 function isExactList(value: unknown): value is ExactListValue[] {
   return Array.isArray(value) && value.every(isExactListValue);
+}
+
+function isLoopObjectiveTest(value: unknown): value is LoopObjectiveTest {
+  const validLevel =
+    isRecord(value) &&
+    (value.niveau === undefined ||
+      (typeof value.niveau === "number" &&
+        Number.isInteger(value.niveau) &&
+        value.niveau >= 1));
+  if (
+    !isRecord(value) ||
+    (value.type !== "for" && value.type !== "while") ||
+    !validLevel
+  ) {
+    return false;
+  }
+  const isCallTest =
+    typeof value.appel === "string" &&
+    !Object.hasOwn(value, "variable") &&
+    !Object.hasOwn(value, "operation") &&
+    !Object.hasOwn(value, "source");
+  const isAccumulatorTest =
+    typeof value.variable === "string" &&
+    (value.operation === "+" || value.operation === "*") &&
+    (value.source === undefined || typeof value.source === "string") &&
+    (value.cumul === undefined || typeof value.cumul === "boolean") &&
+    !Object.hasOwn(value, "appel");
+  return isCallTest || isAccumulatorTest;
 }
 
 export function validateLesson(value: unknown): Lesson {
@@ -157,6 +197,7 @@ export function validateLesson(value: unknown): Lesson {
         isRecord(test.copie_liste) &&
         typeof test.copie_liste.variable === "string" &&
         typeof test.copie_liste.source === "string";
+      const isLoopTest = isLoopObjectiveTest(test.dans_boucle);
       const isOperatorTest = test.operateur === "+" || test.operateur === "*";
       const isScientificNotationTest =
         typeof test.notation_scientifique === "string" &&
@@ -178,6 +219,7 @@ export function validateLesson(value: unknown): Lesson {
           isCallTest,
           isSliceTest,
           isListCopyTest,
+          isLoopTest,
           isOperatorTest,
           isScientificNotationTest,
           isPrintOptionTest,
@@ -245,6 +287,8 @@ export function validateLesson(value: unknown): Lesson {
           },
           message,
         };
+      } else if (isLoopObjectiveTest(test.dans_boucle)) {
+        validatedTest = { dans_boucle: test.dans_boucle, message };
       } else if (test.operateur === "+" || test.operateur === "*") {
         validatedTest = { operateur: test.operateur, message };
       } else if (

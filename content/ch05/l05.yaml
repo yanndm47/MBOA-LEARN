@@ -1,0 +1,78 @@
+id: ch05-l05
+titre: Comparaisons
+exercices:
+  - id: ch05-l05-ex1
+    type: reparer
+    rappel: "L’opérateur == compare deux valeurs et produit True ou False. Le signe = affecte une valeur."
+    mission: "Répare le test pour que egal vaille True et que la sortie affiche exactement : True."
+    code_depart: |
+      tension = 12
+      reference = 12
+      egal = tension = reference
+      print(egal)
+    objectifs:
+      - texte: "egal contient le booléen True."
+        test:
+          variable: egal
+          attendu: true
+          message: "Compare les deux valeurs au lieu d’affecter reference."
+      - texte: "La sortie affiche True."
+        test:
+          sortie: "True"
+          message: "Affiche le résultat de la comparaison."
+    indices:
+      - "Le signe = affecte reference à tension."
+      - "Un test d’égalité utilise deux signes égaux."
+    solution: "tension = 12\nreference = 12\negal = tension == reference\nprint(egal)"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l05-ex2
+    type: completer
+    rappel: "Les comparaisons comme >, < et == donnent un booléen utilisable dans une variable."
+    mission: "Détermine si 27 degrés dépasse le seuil de 25 degrés. alerte doit valoir True."
+    code_depart: |
+      temperature = 27
+      seuil = 25
+      alerte = temperature < seuil
+      print(alerte)
+    objectifs:
+      - texte: "alerte contient True lorsque la température dépasse le seuil."
+        test:
+          variable: alerte
+          attendu: true
+          message: "Choisis une comparaison qui exprime « dépasse le seuil »."
+      - texte: "La sortie affiche True."
+        test:
+          sortie: "True"
+          message: "Affiche le booléen obtenu."
+    indices:
+      - "La température donnée est supérieure au seuil."
+      - "Utilise la comparaison qui signifie « supérieur à »."
+    solution: "temperature = 27\nseuil = 25\nalerte = temperature > seuil\nprint(alerte)"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l05-ex3
+    type: construire
+    rappel: "Une liste peut conserver les résultats de plusieurs comparaisons dans le même ordre que les mesures."
+    mission: "Construis une liste de vérifications pour 12, 25 et 31 : inférieur à 15, égal à 25, supérieur à 30. La sortie attendue est exactement : [True, True, True]."
+    code_depart: |
+      mesures = [12, 25, 31]
+      verifications = [mesures[0] < 15, mesures[1] == 25, mesures[2] > 31]
+      print(verifications)
+    objectifs:
+      - texte: "verifications contient les trois booléens attendus dans l’ordre."
+        test:
+          liste_exacte:
+            variable: verifications
+            attendu: [true, true, true]
+          message: "Vérifie chaque comparaison et l’ordre des résultats."
+      - texte: "La sortie affiche [True, True, True]."
+        test:
+          sortie: "[True, True, True]"
+          message: "Affiche les trois résultats de comparaison."
+    indices:
+      - "La troisième mesure vaut 31."
+      - "Compare-la à 30 avec le sens demandé."
+    solution: "mesures = [12, 25, 31]\nverifications = [mesures[0] < 15, mesures[1] == 25, mesures[2] > 30]\nprint(verifications)"
+    xp: 20
+    source: "chapitre 5"

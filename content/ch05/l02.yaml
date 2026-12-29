@@ -1,0 +1,99 @@
+id: ch05-l02
+titre: range et indices
+exercices:
+  - id: ch05-l02-ex1
+    type: reparer
+    rappel: "range(fin) commence à 0 et s’arrête avant fin ; len(liste) donne le nombre d’éléments."
+    mission: "Répare le décalage pour afficher tous les indices de mesures, un par ligne : 0, 1, 2."
+    code_depart: |
+      mesures = [14, 16, 18]
+      for indice in range(1, len(mesures)):
+          print(indice)
+    objectifs:
+      - texte: "Le programme appelle range() pour parcourir les indices."
+        test:
+          appel: range
+          message: "Utilise range() pour produire les indices."
+      - texte: "print() s’exécute dans la boucle for."
+        test:
+          dans_boucle:
+            type: for
+            appel: print
+          message: "Affiche chaque indice dans le corps de la boucle."
+      - texte: "Tous les indices 0, 1 et 2 sont affichés."
+        test:
+          sortie: "0\n1\n2"
+          message: "Le parcours doit commencer à 0 et inclure le dernier indice."
+    indices:
+      - "L’indice du premier élément est 0."
+      - "range(len(mesures)) produit les indices de 0 à len(mesures) exclu."
+    solution: "mesures = [14, 16, 18]\nfor indice in range(len(mesures)):\n    print(indice)"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l02-ex2
+    type: completer
+    rappel: "range(len(liste)) produit des indices utilisables pour accéder aux éléments de la liste."
+    mission: "Numérote les capteurs à partir de 1 et affiche exactement :\n1 : A-01\n2 : B-02\n3 : C-03"
+    code_depart: |
+      capteurs = ["A-01", "B-02", "C-03"]
+      for indice in range(1, len(capteurs)):
+          print(indice, ":", capteurs[indice])
+    objectifs:
+      - texte: "range() parcourt les indices de capteurs."
+        test:
+          appel: range
+          message: "Génère les indices avec range()."
+      - texte: "print() s’exécute dans la boucle for."
+        test:
+          dans_boucle:
+            type: for
+            appel: print
+          message: "Affiche chaque numéro et chaque capteur dans la boucle."
+      - texte: "Les trois capteurs sont numérotés à partir de 1."
+        test:
+          sortie: "1 : A-01\n2 : B-02\n3 : C-03"
+          message: "Le numéro affiché commence à 1, mais l’indice de liste commence à 0."
+    indices:
+      - "Les indices valides vont de 0 à len(capteurs) - 1."
+      - "Calcule le numéro affiché à partir de l’indice utilisé dans la liste."
+    solution: "capteurs = [\"A-01\", \"B-02\", \"C-03\"]\nfor indice in range(len(capteurs)):\n    print(indice + 1, \":\", capteurs[indice])"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l02-ex3
+    type: construire
+    rappel: "Pour multiplier plusieurs nombres, initialise le produit à 1 puis multiplie-le par chaque facteur."
+    mission: "Calcule le produit des entiers de 1 à 5 dans une boucle. Le résultat attendu est 120."
+    code_depart: |
+      produit = 0
+      for nombre in range(1, 6):
+          produit *= nombre
+      print(produit)
+    objectifs:
+      - texte: "range() produit les facteurs de 1 à 5."
+        test:
+          appel: range
+          message: "Parcours les cinq facteurs avec range()."
+      - texte: "produit est multiplié par chaque nombre dans la boucle."
+        test:
+          dans_boucle:
+            type: for
+            variable: produit
+            operation: "*"
+            source: nombre
+            cumul: true
+          message: "Mets à jour produit dans la boucle avec chaque facteur."
+      - texte: "Le produit final vaut 120."
+        test:
+          variable: produit
+          attendu: 120
+          message: "Vérifie l’initialisation et les cinq facteurs."
+      - texte: "La sortie affiche 120."
+        test:
+          sortie: "120"
+          message: "Affiche le produit calculé."
+    indices:
+      - "Le produit d’une série commence à 1, pas à 0."
+      - "range(1, 6) s’arrête avant 6 et parcourt les facteurs voulus."
+    solution: "produit = 1\nfor nombre in range(1, 6):\n    produit *= nombre\nprint(produit)"
+    xp: 20
+    source: "chapitre 5"

@@ -62,6 +62,10 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
         type: "module",
       }));
   const timeoutMs = options.timeoutMs ?? 5000;
+  const timeoutSeconds = Math.ceil(timeoutMs / 1000);
+  const timeoutMessage =
+    `Exécution interrompue après ${timeoutSeconds} ` +
+    `${timeoutSeconds === 1 ? "seconde" : "secondes"}. Vérifie que la boucle se termine.`;
   const listeners = new Set<(status: RunnerStatus) => void>();
   let worker: WorkerLike;
   let status: RunnerStatus = "loading";
@@ -172,7 +176,7 @@ export function createRunner(options: RunnerOptions = {}): PythonRunner {
         worker.terminate();
         activeRequest.resolve({
           output: "",
-          error: "Exécution arrêtée après 5 secondes.",
+          error: timeoutMessage,
           objectives: [],
           timedOut: true,
         });

@@ -1,0 +1,78 @@
+id: ch05-l01
+titre: for
+exercices:
+  - id: ch05-l01-ex1
+    type: reparer
+    rappel: "Une boucle for répète son bloc pour chaque élément. La ligne de boucle se termine par deux-points."
+    mission: "Répare le début de la boucle pour afficher exactement ces trois lignes :\nA-01\nB-02\nC-03"
+    code_depart: |
+      capteurs = ["A-01", "B-02", "C-03"]
+      for capteur in capteurs
+          print(capteur)
+    objectifs:
+      - texte: "print() s’exécute dans le corps d’une boucle for."
+        test:
+          dans_boucle:
+            type: for
+            appel: print
+          message: "Place l’affichage dans le bloc de la boucle for."
+      - texte: "Les trois capteurs s’affichent dans l’ordre demandé."
+        test:
+          sortie: "A-01\nB-02\nC-03"
+          message: "Vérifie les trois lignes et leur ordre."
+    indices:
+      - "La ligne for doit se terminer par un signe de ponctuation."
+      - "L’instruction répétée doit être indentée sous la boucle."
+    solution: "capteurs = [\"A-01\", \"B-02\", \"C-03\"]\nfor capteur in capteurs:\n    print(capteur)"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l01-ex2
+    type: completer
+    rappel: "Le bloc indenté sous for est répété pour chaque élément de la liste."
+    mission: "Complète la boucle pour afficher chaque mesure sur sa propre ligne : 12, puis 15, puis 18."
+    code_depart: |
+      mesures = [12, 15, 18]
+      for mesure in mesures:
+          pass
+      print(mesure)
+    objectifs:
+      - texte: "print() est dans le corps de la boucle for."
+        test:
+          dans_boucle:
+            type: for
+            appel: print
+          message: "Place l’affichage dans le bloc répété."
+      - texte: "Les trois mesures sont affichées, une par ligne."
+        test:
+          sortie: "12\n15\n18"
+          message: "La boucle doit afficher chaque mesure, pas seulement la dernière."
+    indices:
+      - "pass ne fait rien dans le corps de la boucle."
+      - "Déplace l’affichage de mesure dans le bloc indenté."
+    solution: "mesures = [12, 15, 18]\nfor mesure in mesures:\n    print(mesure)"
+    xp: 10
+    source: "chapitre 5"
+  - id: ch05-l01-ex3
+    type: construire
+    rappel: "Une boucle peut créer un petit journal en affichant une ligne pour chaque élément."
+    mission: "Construis un journal qui affiche exactement :\nJour : lundi\nJour : mardi\nJour : mercredi"
+    code_depart: |
+      jours = ["lundi", "mardi", "mercredi"]
+      print("Journal prêt")
+    objectifs:
+      - texte: "print() s’exécute dans une boucle for."
+        test:
+          dans_boucle:
+            type: for
+            appel: print
+          message: "Le journal doit être affiché depuis le corps d’une boucle."
+      - texte: "Le journal contient une ligne pour chaque jour, dans l’ordre."
+        test:
+          sortie: "Jour : lundi\nJour : mardi\nJour : mercredi"
+          message: "Affiche les trois jours avec le libellé demandé."
+    indices:
+      - "La liste jours contient les trois entrées à parcourir."
+      - "Affiche une ligne à partir de la variable de boucle."
+    solution: "jours = [\"lundi\", \"mardi\", \"mercredi\"]\nfor jour in jours:\n    print(\"Jour :\", jour)"
+    xp: 20
+    source: "chapitre 5"
