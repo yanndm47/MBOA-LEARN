@@ -1,0 +1,73 @@
+id: ch02-l04
+titre: Texte
+exercices:
+  - id: ch02-l04-ex1
+    type: reparer
+    rappel: "L’opérateur + assemble deux chaînes de texte."
+    mission: "Répare l’expression pour afficher la référence CAP-204."
+    code_depart: |
+      prefixe = "CAP-"
+      numero = "204"
+      reference = prefixe numero
+      print(reference)
+    objectifs:
+      - texte: "L’expression utilise l’opérateur + pour assembler le texte."
+        test:
+          operateur: "+"
+          message: "Utilise l’opérateur + entre les chaînes à assembler."
+      - texte: "Le programme affiche CAP-204."
+        test:
+          sortie: "CAP-204"
+          message: "Vérifie que les deux morceaux forment la référence demandée."
+    indices:
+      - "La ligne de référence juxtapose prefixe et numero sans opérateur."
+      - "Les deux chaînes doivent être reliées par l’opérateur d’assemblage."
+    solution: "prefixe = \"CAP-\"\nnumero = \"204\"\nreference = prefixe + numero\nprint(reference)"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l04-ex2
+    type: completer
+    rappel: "Pour former un texte à partir de plusieurs morceaux, tu peux les assembler avec +."
+    mission: "Assemble le site DOU et le numéro 18 avec un tiret pour afficher DOU-18."
+    code_depart: |
+      site = "DOU"
+      numero = "18"
+      reference = ""
+      print(reference)
+    objectifs:
+      - texte: "L’expression utilise + pour assembler les morceaux de la référence."
+        test:
+          operateur: "+"
+          message: "Assemble les morceaux de texte avec l’opérateur +."
+      - texte: "Le programme affiche DOU-18."
+        test:
+          sortie: "DOU-18"
+          message: "Place un tiret entre le site et le numéro."
+    indices:
+      - "La variable reference est prête à recevoir le texte assemblé."
+      - "La référence finale contient le site, un tiret, puis le numéro."
+    solution: "site = \"DOU\"\nnumero = \"18\"\nreference = site + \"-\" + numero\nprint(reference)"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l04-ex3
+    type: construire
+    rappel: "En Python, multiplier une chaîne par un entier répète cette chaîne."
+    mission: "Construis et affiche le motif bababa en répétant trois fois le motif ba avec l’opérateur *."
+    code_depart: |
+      motif = "ba"
+      print(motif)
+    objectifs:
+      - texte: "L’expression utilise * pour répéter la chaîne."
+        test:
+          operateur: "*"
+          message: "Utilise l’opérateur * pour répéter le motif."
+      - texte: "Le programme affiche bababa."
+        test:
+          sortie: "bababa"
+          message: "Le motif ba doit apparaître trois fois dans la sortie."
+    indices:
+      - "Le code affiche actuellement le motif une seule fois."
+      - "Une chaîne peut être multipliée par le nombre de répétitions."
+    solution: "motif = \"ba\"\nrepetition = motif * 3\nprint(repetition)"
+    xp: 20
+    source: "chapitre 2"

@@ -1,0 +1,79 @@
+id: ch02-l02
+titre: Types et noms
+exercices:
+  - id: ch02-l02-ex1
+    type: reparer
+    rappel: "Un nom de variable ne contient ni espace ni tiret."
+    mission: "Renomme la variable invalide pour que mesure_v contienne 18, puis affiche 18."
+    code_depart: |
+      mesure-v = 18
+      print(mesure-v)
+    objectifs:
+      - texte: "La variable mesure_v contient 18."
+        test:
+          variable: mesure_v
+          attendu: 18
+          message: "Choisis un nom valide sans tiret et conserve la valeur 18."
+      - texte: "Le programme affiche 18."
+        test:
+          sortie: "18"
+          message: "Affiche la valeur de la variable renommée."
+    indices:
+      - "Le tiret est interprété comme une opération, pas comme une partie du nom."
+      - "Utilise un seul nom valide pour stocker puis afficher la mesure."
+    solution: "mesure_v = 18\nprint(mesure_v)"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l02-ex2
+    type: completer
+    rappel: "La fonction type() indique le type d’une valeur."
+    mission: "Affiche le type des valeurs 7, 2.5 et A7 dans cet ordre."
+    code_depart: |
+      print(7)
+      print(2.5)
+      print("A7")
+    objectifs:
+      - texte: "Le programme appelle la fonction type()."
+        test:
+          appel: type
+          message: "Utilise l’appel à type() pour obtenir les types."
+      - texte: "Les types int, float et str s’affichent dans cet ordre."
+        test:
+          sortie: "<class 'int'>\n<class 'float'>\n<class 'str'>"
+          message: "Affiche le type de chacune des trois valeurs, dans l’ordre demandé."
+    indices:
+      - "Le programme affiche actuellement les valeurs elles-mêmes."
+      - "Python peut afficher les informations de type d’une valeur."
+    solution: "print(type(7))\nprint(type(2.5))\nprint(type(\"A7\"))"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l02-ex3
+    type: construire
+    rappel: "Un entier, un nombre décimal et un texte sont trois types de valeurs différents."
+    mission: "Crée un entier égal à 12, un décimal égal à 7.5 et un texte égal à Capteur A."
+    code_depart: |
+      entier = 12.0
+      decimal = 7
+      texte = 42
+    objectifs:
+      - texte: "entier contient le nombre entier 12."
+        test:
+          variable: entier
+          attendu: 12
+          message: "Donne à entier la valeur entière demandée."
+      - texte: "decimal contient le nombre décimal 7.5."
+        test:
+          variable: decimal
+          attendu: 7.5
+          message: "Donne à decimal la valeur décimale demandée."
+      - texte: "texte contient Capteur A sous forme de texte."
+        test:
+          variable: texte
+          attendu: "Capteur A"
+          message: "Place le texte demandé dans la variable texte."
+    indices:
+      - "Les trois valeurs de départ n’ont pas les types demandés."
+      - "Un texte doit être entouré de guillemets ; un décimal comporte une partie après le point."
+    solution: "entier = 12\ndecimal = 7.5\ntexte = \"Capteur A\""
+    xp: 20
+    source: "chapitre 2"

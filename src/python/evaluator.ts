@@ -16,6 +16,7 @@ import ast
 import contextlib
 import io
 import json
+import re
 import tokenize
 
 _mboa_stdout = io.StringIO()
@@ -61,6 +62,40 @@ if _mboa_error is None:
                 if _mboa_token.type == tokenize.COMMENT
             }
             _mboa_passed = _mboa_test["commentaire"] in _mboa_comments
+        elif "appel" in _mboa_test:
+            _mboa_passed = any(
+                isinstance(_mboa_node, ast.Call)
+                and isinstance(_mboa_node.func, ast.Name)
+                and _mboa_node.func.id == _mboa_test["appel"]
+                for _mboa_node in ast.walk(ast.parse(_mboa_code))
+            )
+        elif "operateur" in _mboa_test:
+            _mboa_operator_type = {
+                "+": ast.Add,
+                "*": ast.Mult,
+            }.get(_mboa_test["operateur"])
+            _mboa_passed = (
+                _mboa_operator_type is not None
+                and any(
+                    isinstance(_mboa_node, ast.BinOp)
+                    and isinstance(_mboa_node.op, _mboa_operator_type)
+                    for _mboa_node in ast.walk(ast.parse(_mboa_code))
+                )
+            )
+        elif "notation_scientifique" in _mboa_test:
+            _mboa_expected_notation = _mboa_test["notation_scientifique"].casefold()
+            _mboa_passed = any(
+                _mboa_token.type == tokenize.NUMBER
+                and _mboa_token.string.casefold() == _mboa_expected_notation
+                and re.fullmatch(
+                    r"(?:\\d+(?:\\.\\d*)?|\\.\\d+)[eE][+-]?\\d+",
+                    _mboa_token.string,
+                )
+                is not None
+                for _mboa_token in tokenize.generate_tokens(
+                    io.StringIO(_mboa_code).readline
+                )
+            )
 
         _mboa_results.append({
             "id": _mboa_objective.get("id", str(_mboa_index + 1)),

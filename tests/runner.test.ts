@@ -129,6 +129,73 @@ describe("runner Python", () => {
     );
     expect(commentResult.error).toBeNull();
     expect(commentResult.objectives.map((objective) => objective.passed)).toEqual([true, false]);
+
+    const callObjective: ExerciseObjective = {
+      texte: "Le code appelle int().",
+      test: { appel: "int", message: "Utilise l’appel int()." },
+    };
+    const additionObjective: ExerciseObjective = {
+      texte: "L’expression utilise +.",
+      test: { operateur: "+", message: "Utilise l’opérateur +." },
+    };
+    const multiplicationObjective: ExerciseObjective = {
+      texte: "L’expression utilise *.",
+      test: { operateur: "*", message: "Utilise l’opérateur *." },
+    };
+    const scientificNotationLowerObjective: ExerciseObjective = {
+      texte: "Le code contient 3e-6 en notation scientifique.",
+      test: {
+        notation_scientifique: "3e-6",
+        message: "Écris le nombre avec un exposant en notation scientifique.",
+      },
+    };
+    const scientificNotationUpperObjective: ExerciseObjective = {
+      texte: "Le code accepte E majuscule en notation scientifique.",
+      test: {
+        notation_scientifique: "3E-6",
+        message: "Écris le nombre avec un exposant en notation scientifique.",
+      },
+    };
+    const syntaxObjectives = [
+      callObjective,
+      additionObjective,
+      multiplicationObjective,
+      scientificNotationLowerObjective,
+      scientificNotationUpperObjective,
+    ];
+    const syntaxResult = await evaluateCode(
+      pyodide,
+      'mesure = int("12")\nreference = "CAP" + "-204"\nmotif_a = "ba" * 3\nmotif_b = 3 * "ba"\npetit = 3e-6\ngrand = 3E-6',
+      syntaxObjectives,
+    );
+    const syntaxInTextResult = await evaluateCode(
+      pyodide,
+      'contenu = "int(12) + ba * 3 et 3e-6"\n# int(12) + "ba" * 3 ; 3E-6',
+      syntaxObjectives,
+    );
+    expect(syntaxResult.error).toBeNull();
+    expect(syntaxResult.objectives.map((objective) => objective.passed)).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(syntaxInTextResult.error).toBeNull();
+    expect(syntaxInTextResult.objectives.map((objective) => objective.passed)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+
+    const reversedMultiplicationResult = await evaluateCode(
+      pyodide,
+      'motif = 3 * "ba"',
+      [multiplicationObjective],
+    );
+    expect(reversedMultiplicationResult.objectives[0].passed).toBe(true);
   }, 30000);
 
   it("renvoie le résultat de chaque objectif individuellement", async () => {

@@ -1,0 +1,88 @@
+id: ch02-l06
+titre: Notation scientifique, min, max
+exercices:
+  - id: ch02-l06-ex1
+    type: reparer
+    rappel: "En notation scientifique, un nombre s’écrit avec un coefficient et un exposant après e."
+    mission: "Corrige l’exposant de distance pour que la valeur soit 3 000 mètres, puis affiche-la."
+    code_depart: |
+      distance = 3e2
+      print(distance)
+    objectifs:
+      - texte: "distance contient la valeur numérique 3 000."
+        test:
+          variable: distance
+          attendu: 3000.0
+          message: "Ajuste l’exposant pour obtenir 3 000."
+      - texte: "La valeur est écrite avec le littéral scientifique 3e3."
+        test:
+          notation_scientifique: "3e3"
+          message: "Écris 3 000 avec le coefficient 3 et un exposant en notation scientifique."
+      - texte: "Le programme affiche la distance."
+        test:
+          sortie: "3000.0"
+          message: "Affiche la valeur corrigée de distance."
+    indices:
+      - "La valeur de départ représente 300 mètres."
+      - "Le coefficient devant e fixe le nombre de départ ; l’exposant règle la puissance de dix."
+    solution: "distance = 3e3\nprint(distance)"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l06-ex2
+    type: completer
+    rappel: "La notation scientifique permet d’écrire un très petit nombre avec e et un exposant négatif."
+    mission: "Écris la capacité de 4.7 microfarads en farads avec le littéral scientifique 4.7e-6."
+    code_depart: |
+      capacite = 0.0000047
+      print(capacite)
+    objectifs:
+      - texte: "capacite contient la valeur de 4.7 microfarads en farads."
+        test:
+          variable: capacite
+          attendu: 0.0000047
+          message: "Conserve la valeur exacte de la capacité en farads."
+      - texte: "La valeur utilise le littéral scientifique 4.7e-6."
+        test:
+          notation_scientifique: "4.7e-6"
+          message: "Écris cette capacité avec e et l’exposant négatif demandé."
+      - texte: "Le programme affiche la capacité."
+        test:
+          sortie: "4.7e-06"
+          message: "Affiche la capacité convertie en farads."
+    indices:
+      - "La valeur de départ est correcte mais écrite en notation décimale."
+      - "En notation scientifique, le coefficient est suivi de e et d’un exposant négatif."
+    solution: "capacite = 4.7e-6\nprint(capacite)"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l06-ex3
+    type: construire
+    rappel: "min() renvoie la plus petite valeur et max() la plus grande."
+    mission: "Pour les mesures 12, -4 et 8, trouve et affiche d’abord la plus petite puis la plus grande."
+    code_depart: |
+      mesure_a = 12
+      mesure_b = -4
+      mesure_c = 8
+      minimum = 0
+      maximum = 0
+      print(minimum)
+      print(maximum)
+    objectifs:
+      - texte: "Le programme appelle min() pour trouver la plus petite mesure."
+        test:
+          appel: min
+          message: "Utilise l’appel à min() pour obtenir la plus petite mesure."
+      - texte: "Le programme appelle max() pour trouver la plus grande mesure."
+        test:
+          appel: max
+          message: "Utilise l’appel à max() pour obtenir la plus grande mesure."
+      - texte: "Les extrêmes s’affichent dans l’ordre -4 puis 12."
+        test:
+          sortie: "-4\n12"
+          message: "Affiche d’abord la plus petite valeur, puis la plus grande."
+    indices:
+      - "Les trois mesures sont déjà déclarées dans le code de départ."
+      - "Python possède une fonction intégrée pour chaque extrême."
+    solution: "mesure_a = 12\nmesure_b = -4\nmesure_c = 8\nminimum = min(mesure_a, mesure_b, mesure_c)\nmaximum = max(mesure_a, mesure_b, mesure_c)\nprint(minimum)\nprint(maximum)"
+    xp: 20
+    source: "chapitre 2"

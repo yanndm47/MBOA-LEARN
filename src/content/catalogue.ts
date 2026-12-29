@@ -42,12 +42,12 @@ export const catalogue: CatalogueChapter[] = [
     "Indentation",
   ]),
   createChapter(2, "Limbé", "Variables", [
-    "Nommer des données",
-    "Calculs et priorités",
+    "Créer une variable",
+    "Types et noms",
     "Calculer une puissance",
-    "Réutiliser une valeur",
-    "Assembler du texte",
-    "Mini-projet : calculer une énergie",
+    "Texte",
+    "Conversions",
+    "Notation scientifique, min, max",
   ]),
   createChapter(3, "Buea", "Affichage", [
     "Afficher un message",

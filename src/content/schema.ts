@@ -2,7 +2,10 @@ export type ObjectiveTest =
   | { variable: string; attendu: unknown; message: string }
   | { sortie: string; message: string }
   | { code_utilise: string[]; message: string }
-  | { commentaire: string; message: string };
+  | { commentaire: string; message: string }
+  | { appel: string; message: string }
+  | { operateur: "+" | "*"; message: string }
+  | { notation_scientifique: string; message: string };
 
 export interface ExerciseObjective {
   texte: string;
@@ -103,8 +106,21 @@ export function validateLesson(value: unknown): Lesson {
         Array.isArray(test.code_utilise) &&
         test.code_utilise.every((name) => typeof name === "string");
       const isCommentTest = typeof test.commentaire === "string";
+      const isCallTest = typeof test.appel === "string";
+      const isOperatorTest = test.operateur === "+" || test.operateur === "*";
+      const isScientificNotationTest =
+        typeof test.notation_scientifique === "string" &&
+        /^(?:\d+(?:\.\d*)?|\.\d+)[eE][+-]?\d+$/.test(test.notation_scientifique);
       if (
-        [isVariableTest, isOutputTest, isNamesTest, isCommentTest].filter(Boolean).length !== 1
+        [
+          isVariableTest,
+          isOutputTest,
+          isNamesTest,
+          isCommentTest,
+          isCallTest,
+          isOperatorTest,
+          isScientificNotationTest,
+        ].filter(Boolean).length !== 1
       ) {
         throw new Error(`Test d’objectif invalide dans l’exercice ${candidate.id}.`);
       }
@@ -126,6 +142,18 @@ export function validateLesson(value: unknown): Lesson {
       } else if (typeof test.commentaire === "string") {
         validatedTest = {
           commentaire: test.commentaire,
+          message,
+        };
+      } else if (typeof test.appel === "string") {
+        validatedTest = { appel: test.appel, message };
+      } else if (test.operateur === "+" || test.operateur === "*") {
+        validatedTest = { operateur: test.operateur, message };
+      } else if (
+        typeof test.notation_scientifique === "string" &&
+        /^(?:\d+(?:\.\d*)?|\.\d+)[eE][+-]?\d+$/.test(test.notation_scientifique)
+      ) {
+        validatedTest = {
+          notation_scientifique: test.notation_scientifique,
           message,
         };
       } else {

@@ -30,6 +30,15 @@ Toute l'interface est en français.
     xp: 20                    # reparer 10, completer 10, construire 20
     source: "chapitre 2"
 
+Tests d’objectif complémentaires disponibles :
+
+- `commentaire: "texte"` vérifie un vrai jeton commentaire Python ; le caractère `#` dans une chaîne ne compte pas.
+- `appel: "int"` vérifie un appel direct à cette fonction dans l’arbre syntaxique.
+- `operateur: "+"` ou `operateur: "*"` vérifie l’opérateur binaire dans l’arbre syntaxique, quel que soit l’ordre des opérandes.
+- `notation_scientifique: "3e-6"` vérifie un jeton numérique de cette forme avec `tokenize`. La casse de `e` est ignorée ; les commentaires et chaînes ne comptent pas.
+
+N’utilise un test d’appel, d’opérateur ou de notation scientifique que lorsque cette notion précise est l’objectif de l’exercice. Chaque type de test doit avoir un cas positif et un cas négatif vérifiés avec le vrai évaluateur ; aucune recherche dans le texte brut ne peut remplacer l’AST ou les jetons.
+
 ## Règles métier
 - « Exécuter » lance le code sans le noter. « Soumettre » lance les tests des objectifs.
 - Tous les objectifs réussis : exercice validé, XP gagnés une seule fois.

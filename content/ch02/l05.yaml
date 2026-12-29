@@ -1,0 +1,84 @@
+id: ch02-l05
+titre: Conversions
+exercices:
+  - id: ch02-l05-ex1
+    type: reparer
+    rappel: "Un texte contenant des chiffres reste du texte tant qu’il n’est pas converti."
+    mission: "Corrige le programme pour ajouter 2 à la mesure texte 24 et afficher 26."
+    code_depart: |
+      mesure = "24"
+      correction = 2
+      total = mesure + correction
+      print(total)
+    objectifs:
+      - texte: "Le programme appelle int() pour convertir la mesure texte."
+        test:
+          appel: int
+          message: "Convertis le texte en nombre entier avec int()."
+      - texte: "Le programme affiche le total numérique 26."
+        test:
+          sortie: "26"
+          message: "Vérifie que la mesure et la correction sont additionnées comme des nombres."
+    indices:
+      - "mesure est entourée de guillemets, alors que correction est un nombre."
+      - "Convertis la mesure avant de l’ajouter à correction."
+    solution: "mesure = \"24\"\ncorrection = 2\ntotal = int(mesure) + correction\nprint(total)"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l05-ex2
+    type: completer
+    rappel: "La fonction float() convertit un texte décimal en nombre décimal."
+    mission: "Convertis le texte 3.75 en nombre décimal dans mesure et affiche 3.75."
+    code_depart: |
+      texte_mesure = "3.75"
+      mesure = texte_mesure
+      print(mesure)
+    objectifs:
+      - texte: "Le programme appelle float() pour convertir la mesure."
+        test:
+          appel: float
+          message: "Utilise float() pour convertir le texte en nombre décimal."
+      - texte: "La variable mesure contient le nombre décimal 3.75."
+        test:
+          variable: mesure
+          attendu: 3.75
+          message: "mesure doit contenir un nombre, pas le texte de départ."
+      - texte: "Le programme affiche 3.75."
+        test:
+          sortie: "3.75"
+          message: "Affiche la mesure convertie."
+    indices:
+      - "mesure reçoit actuellement le texte sans conversion."
+      - "Une fonction de conversion peut transformer le texte en nombre décimal."
+    solution: "texte_mesure = \"3.75\"\nmesure = float(texte_mesure)\nprint(mesure)"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l05-ex3
+    type: construire
+    rappel: "Convertis chaque valeur texte en nombre avant d’effectuer une addition numérique."
+    mission: "Les textes \"12\" et \"8\" sont deux mesures. Convertis-les, additionne-les et affiche le total 20."
+    code_depart: |
+      mesure_a = "12"
+      mesure_b = "8"
+      total = mesure_a + mesure_b
+      print(total)
+    objectifs:
+      - texte: "Le programme appelle int() pour convertir les mesures texte."
+        test:
+          appel: int
+          message: "Convertis les mesures en entiers avant de les additionner."
+      - texte: "La variable total contient le nombre 20."
+        test:
+          variable: total
+          attendu: 20
+          message: "Le total doit être un nombre égal à 20, pas un texte."
+      - texte: "Le programme affiche 20."
+        test:
+          sortie: "20"
+          message: "Affiche le total des deux mesures."
+    indices:
+      - "Les valeurs de mesure_a et mesure_b sont des textes entre guillemets."
+      - "Convertis les deux valeurs avant de calculer leur total."
+    solution: "mesure_a = \"12\"\nmesure_b = \"8\"\ntotal = int(mesure_a) + int(mesure_b)\nprint(total)"
+    xp: 20
+    source: "chapitre 2"

@@ -1,0 +1,72 @@
+id: ch02-l01
+titre: Créer une variable
+exercices:
+  - id: ch02-l01-ex1
+    type: reparer
+    rappel: "Dans une affectation, le nom de la variable se place à gauche de = et sa valeur à droite."
+    mission: "Corrige l’affectation pour que tension contienne 12."
+    code_depart: |
+      12 = tension
+      print(tension)
+    objectifs:
+      - texte: "La variable tension contient la valeur 12."
+        test:
+          variable: tension
+          attendu: 12
+          message: "Vérifie quel élément doit se trouver à gauche du signe =."
+      - texte: "Le programme affiche la tension."
+        test:
+          sortie: "12"
+          message: "Affiche la valeur de tension."
+    indices:
+      - "La ligne de départ place 12 avant le signe =."
+      - "Dans une affectation, écris le nom à gauche et la valeur à droite."
+    solution: "tension = 12\nprint(tension)"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l01-ex2
+    type: completer
+    rappel: "Une variable associe un nom à une valeur."
+    mission: "Déclare une tension de 12.5 volts et affiche sa valeur."
+    code_depart: |
+      tension = 0
+      print(tension)
+    objectifs:
+      - texte: "La variable tension contient 12.5."
+        test:
+          variable: tension
+          attendu: 12.5
+          message: "Remplace la valeur actuelle par la tension demandée."
+      - texte: "Le programme affiche 12.5."
+        test:
+          sortie: "12.5"
+          message: "Affiche la valeur stockée dans tension."
+    indices:
+      - "Le nom tension est déjà présent dans l’affectation."
+      - "La valeur attendue est un nombre décimal de 12.5 volts."
+    solution: "tension = 12.5\nprint(tension)"
+    xp: 10
+    source: "chapitre 2"
+  - id: ch02-l01-ex3
+    type: construire
+    rappel: "Un nom de variable peut désigner du texte placé entre guillemets."
+    mission: "Crée la variable composant avec le texte Résistance 220 ohms, puis affiche ce texte."
+    code_depart: |
+      composant = ""
+      print(composant)
+    objectifs:
+      - texte: "La variable composant décrit la résistance."
+        test:
+          variable: composant
+          attendu: "Résistance 220 ohms"
+          message: "Stocke la description demandée dans composant."
+      - texte: "Le programme affiche la description."
+        test:
+          sortie: "Résistance 220 ohms"
+          message: "Affiche la valeur de composant."
+    indices:
+      - "La variable composant est déjà créée avec un texte vide."
+      - "Remplace le texte vide par la description demandée."
+    solution: "composant = \"Résistance 220 ohms\"\nprint(composant)"
+    xp: 20
+    source: "chapitre 2"
