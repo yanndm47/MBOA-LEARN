@@ -1,0 +1,79 @@
+id: ch04-l01
+titre: Créer et lire
+exercices:
+  - id: ch04-l01-ex1
+    type: reparer
+    rappel: "Une liste garde ses éléments dans un ordre. Le premier élément est à l’indice 0."
+    mission: "Répare l’indice pour afficher exactement : mercredi."
+    code_depart: |
+      jours = ["lundi", "mardi", "mercredi"]
+      jour = jours[3]
+      print(jour)
+    objectifs:
+      - texte: "jour contient mercredi."
+        test:
+          variable: jour
+          attendu: mercredi
+          message: "Vérifie que l’indice désigne un élément présent dans la liste."
+      - texte: "La sortie affiche mercredi."
+        test:
+          sortie: "mercredi"
+          message: "Affiche le jour demandé sans erreur."
+    indices:
+      - "Les indices commencent à 0, pas à 1."
+      - "La liste contient trois éléments ; repère l’indice du troisième."
+    solution: "jours = [\"lundi\", \"mardi\", \"mercredi\"]\njour = jours[2]\nprint(jour)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l01-ex2
+    type: completer
+    rappel: "Pour lire un élément, place son indice entre crochets après le nom de la liste."
+    mission: "Complète l’accès pour afficher exactement : jeudi."
+    code_depart: |
+      jours = ["lundi", "mardi", "mercredi", "jeudi", "vendredi"]
+      jour = jours[2]
+      print(jour)
+    objectifs:
+      - texte: "jour contient jeudi."
+        test:
+          variable: jour
+          attendu: jeudi
+          message: "Choisis l’indice correspondant à jeudi."
+      - texte: "La sortie affiche jeudi."
+        test:
+          sortie: "jeudi"
+          message: "Vérifie le jour affiché."
+    indices:
+      - "Le premier jour est à l’indice 0."
+      - "Compte les positions depuis 0 jusqu’à jeudi."
+    solution: "jours = [\"lundi\", \"mardi\", \"mercredi\", \"jeudi\", \"vendredi\"]\njour = jours[3]\nprint(jour)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l01-ex3
+    type: construire
+    rappel: "Une variable peut contenir une liste, et un indice permet de lire un élément précis."
+    mission: "Crée la liste des capteurs, sélectionne le deuxième capteur et affiche exactement : Capteur actif : H-02."
+    code_depart: |
+      capteurs = []
+    objectifs:
+      - texte: "capteurs contient les trois références dans l’ordre demandé."
+        test:
+          liste_exacte:
+            variable: capteurs
+            attendu: ["T-01", "H-02", "P-03"]
+          message: "Vérifie les trois références et leur ordre."
+      - texte: "actif contient H-02."
+        test:
+          variable: actif
+          attendu: H-02
+          message: "Lis la deuxième référence de la liste."
+      - texte: "La sortie affiche Capteur actif : H-02."
+        test:
+          sortie: "Capteur actif : H-02"
+          message: "Affiche la référence sélectionnée avec le libellé demandé."
+    indices:
+      - "Ajoute les trois références comme éléments d’une liste."
+      - "Le deuxième élément est à l’indice 1."
+    solution: "capteurs = [\"T-01\", \"H-02\", \"P-03\"]\nactif = capteurs[1]\nprint(\"Capteur actif :\", actif)"
+    xp: 20
+    source: "chapitre 4"

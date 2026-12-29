@@ -1,0 +1,100 @@
+id: ch04-l04
+titre: len, range, list
+exercices:
+  - id: ch04-l04-ex1
+    type: reparer
+    rappel: "len(mesures) donne le nombre d’éléments ; range(debut, fin, pas) produit des indices jusqu’à fin exclu."
+    mission: "Répare le pas pour obtenir tous les indices de mesures : [0, 1, 2, 3]."
+    code_depart: |
+      mesures = [14, 16, 18, 20]
+      indices = list(range(0, len(mesures), 2))
+      print(indices)
+    objectifs:
+      - texte: "Le code appelle len() pour obtenir la taille de mesures."
+        test:
+          appel: len
+          message: "Utilise len(mesures) comme limite des indices."
+      - texte: "Le code appelle range() pour produire les indices."
+        test:
+          appel: range
+          message: "Génère les indices avec range()."
+      - texte: "indices contient [0, 1, 2, 3]."
+        test:
+          liste_exacte:
+            variable: indices
+            attendu: [0, 1, 2, 3]
+          message: "Le pas doit avancer d’un indice à la fois."
+      - texte: "La sortie affiche [0, 1, 2, 3]."
+        test:
+          sortie: "[0, 1, 2, 3]"
+          message: "Vérifie que tous les indices sont affichés."
+    indices:
+      - "Le pas actuel saute un indice sur deux."
+      - "Les indices consécutifs se suivent avec un pas de 1."
+    solution: "mesures = [14, 16, 18, 20]\nindices = list(range(0, len(mesures), 1))\nprint(indices)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l04-ex2
+    type: completer
+    rappel: "list(range(debut, fin, pas)) transforme les nombres produits par range en liste."
+    mission: "Complète la série pour obtenir les nombres pairs de 2 à 10 inclus : [2, 4, 6, 8, 10]."
+    code_depart: |
+      pairs = list(range(2, 11, 3))
+      print(pairs)
+    objectifs:
+      - texte: "Le code appelle range() pour générer la série."
+        test:
+          appel: range
+          message: "Utilise range() avec une borne de fin et un pas adaptés."
+      - texte: "Le code appelle list() pour construire une liste."
+        test:
+          appel: list
+          message: "Transforme le résultat de range() avec list()."
+      - texte: "pairs contient les nombres pairs de 2 à 10."
+        test:
+          liste_exacte:
+            variable: pairs
+            attendu: [2, 4, 6, 8, 10]
+          message: "Vérifie la borne de fin et l’écart entre les nombres."
+      - texte: "La sortie affiche [2, 4, 6, 8, 10]."
+        test:
+          sortie: "[2, 4, 6, 8, 10]"
+          message: "Affiche la liste complète des nombres pairs."
+    indices:
+      - "Le pas actuel est 3."
+      - "Chaque nombre pair est séparé du suivant par 2."
+    solution: "pairs = list(range(2, 11, 2))\nprint(pairs)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l04-ex3
+    type: construire
+    rappel: "range(9, 91, 9) produit les multiples de 9 jusqu’à 90 ; list() les rassemble."
+    mission: "Construis et affiche la table de 9 de 9 à 90 avec range() et list(), sans boucle. La sortie attendue est exactement : [9, 18, 27, 36, 45, 54, 63, 72, 81, 90]."
+    code_depart: |
+      table = list(range(9, 81, 9))
+      print(table)
+    objectifs:
+      - texte: "Le code appelle range() pour produire les multiples de 9."
+        test:
+          appel: range
+          message: "Utilise range() avec le premier et le dernier multiple demandés."
+      - texte: "Le code appelle list() pour rassembler les multiples."
+        test:
+          appel: list
+          message: "Transforme les valeurs de range() en liste."
+      - texte: "table contient les dix multiples de 9 jusqu’à 90."
+        test:
+          liste_exacte:
+            variable: table
+            attendu: [9, 18, 27, 36, 45, 54, 63, 72, 81, 90]
+          message: "La borne de fin de range() est exclue ; ajuste-la pour inclure 90."
+      - texte: "La sortie affiche exactement la table demandée."
+        test:
+          sortie: "[9, 18, 27, 36, 45, 54, 63, 72, 81, 90]"
+          message: "Vérifie la liste complète des multiples."
+    indices:
+      - "La borne de fin actuelle arrête la série avant 90."
+      - "range() exclut toujours sa borne de fin."
+    solution: "table = list(range(9, 91, 9))\nprint(table)"
+    xp: 20
+    source: "chapitre 4"

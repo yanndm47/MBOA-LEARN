@@ -1,0 +1,120 @@
+id: ch04-l06
+titre: Copier sans piège
+exercices:
+  - id: ch04-l06-ex1
+    type: reparer
+    rappel: "L’affectation copie = originale donne un second nom à la même liste ; une tranche complète crée une copie distincte."
+    mission: "Répare la copie avant de modifier sa deuxième valeur. originale doit rester [12, 15, 18] et copie doit devenir [12, 99, 18]."
+    code_depart: |
+      originale = [12, 15, 18]
+      copie = originale
+      copie[1] = 99
+      print(originale)
+      print(copie)
+    objectifs:
+      - texte: "copie est créée indépendamment à partir de originale."
+        test:
+          copie_liste:
+            variable: copie
+            source: originale
+          message: "Crée une copie complète de originale, pas un second nom pour la même liste."
+      - texte: "originale conserve ses trois valeurs."
+        test:
+          liste_exacte:
+            variable: originale
+            attendu: [12, 15, 18]
+          message: "La modification de copie ne doit pas changer originale."
+      - texte: "copie contient 99 à la place de sa deuxième valeur."
+        test:
+          liste_exacte:
+            variable: copie
+            attendu: [12, 99, 18]
+          message: "Vérifie la valeur modifiée dans copie."
+      - texte: "La sortie montre d’abord originale, puis copie."
+        test:
+          sortie: "[12, 15, 18]\n[12, 99, 18]"
+          message: "Affiche les deux listes dans l’ordre demandé."
+    indices:
+      - "L’affectation actuelle fait partager la même liste aux deux noms."
+      - "Crée une copie complète avant de changer son deuxième élément."
+    solution: "originale = [12, 15, 18]\ncopie = originale[:]\ncopie[1] = 99\nprint(originale)\nprint(copie)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l06-ex2
+    type: completer
+    rappel: "Une copie complète peut être construite avec list(originale)."
+    mission: "Complète la création d’une copie entière avant sa modification. originale doit rester [2, 4, 6] et copie doit devenir [40, 4, 6]."
+    code_depart: |
+      originale = [2, 4, 6]
+      copie = originale[1:]
+      copie[0] = 40
+      print(originale)
+      print(copie)
+    objectifs:
+      - texte: "copie est une copie complète et distincte de originale."
+        test:
+          copie_liste:
+            variable: copie
+            source: originale
+          message: "Construis une copie complète à partir de originale."
+      - texte: "originale conserve [2, 4, 6]."
+        test:
+          liste_exacte:
+            variable: originale
+            attendu: [2, 4, 6]
+          message: "Vérifie que originale n’a pas été modifiée."
+      - texte: "copie contient [40, 4, 6]."
+        test:
+          liste_exacte:
+            variable: copie
+            attendu: [40, 4, 6]
+          message: "La copie doit contenir tous les éléments avant la modification."
+      - texte: "La sortie affiche originale puis copie."
+        test:
+          sortie: "[2, 4, 6]\n[40, 4, 6]"
+          message: "Vérifie les deux listes affichées."
+    indices:
+      - "La tranche actuelle omet le premier élément."
+      - "list(originale) construit une liste à partir de tous les éléments de originale."
+    solution: "originale = [2, 4, 6]\ncopie = list(originale)\ncopie[0] = 40\nprint(originale)\nprint(copie)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l06-ex3
+    type: construire
+    rappel: "La méthode copy() construit une autre liste à partir des éléments d’une liste existante."
+    mission: "Crée une simulation en copiant mesures, puis remplace sa dernière valeur par 99. mesures doit rester [10, 20, 30] et simulation doit devenir [10, 20, 99]."
+    code_depart: |
+      mesures = [10, 20, 30]
+      simulation = [10, 20, 30]
+      simulation[2] = 99
+      print(mesures)
+      print(simulation)
+    objectifs:
+      - texte: "simulation est créée comme copie distincte de mesures."
+        test:
+          copie_liste:
+            variable: simulation
+            source: mesures
+          message: "Construis simulation à partir de mesures, sans saisir une autre liste à la main."
+      - texte: "mesures conserve ses valeurs originales."
+        test:
+          liste_exacte:
+            variable: mesures
+            attendu: [10, 20, 30]
+          message: "La simulation ne doit pas modifier mesures."
+      - texte: "simulation contient la nouvelle dernière valeur."
+        test:
+          liste_exacte:
+            variable: simulation
+            attendu: [10, 20, 99]
+          message: "Vérifie la valeur remplacée dans simulation."
+      - texte: "La sortie affiche mesures puis simulation."
+        test:
+          sortie: "[10, 20, 30]\n[10, 20, 99]"
+          message: "Affiche les données d’origine puis la simulation."
+    indices:
+      - "simulation est actuellement saisie avec les mêmes valeurs que mesures."
+      - "Crée simulation avec la méthode copy() de mesures avant de modifier sa dernière valeur."
+    solution: "mesures = [10, 20, 30]\nsimulation = mesures.copy()\nsimulation[2] = 99\nprint(mesures)\nprint(simulation)"
+    xp: 20
+    source: "chapitre 4"

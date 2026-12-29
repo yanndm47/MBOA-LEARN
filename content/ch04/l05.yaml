@@ -1,0 +1,99 @@
+id: ch04-l05
+titre: Statistiques et listes imbriquées
+exercices:
+  - id: ch04-l05-ex1
+    type: reparer
+    rappel: "Une liste peut contenir d’autres listes. Deux indices permettent de lire un élément dans une liste imbriquée."
+    mission: "Répare le double indice pour lire la mesure du capteur B : 21."
+    code_depart: |
+      mesures = [["A", 18, 19], ["B", 20, 21]]
+      temperature = mesures[1][3]
+      print(temperature)
+    objectifs:
+      - texte: "temperature vaut 21."
+        test:
+          variable: temperature
+          attendu: 21
+          message: "Vérifie d’abord la ligne du capteur B, puis l’indice de sa mesure."
+      - texte: "La matrice des mesures conserve ses deux lignes et ses valeurs."
+        test:
+          liste_exacte:
+            variable: mesures
+            attendu: [["A", 18, 19], ["B", 20, 21]]
+          message: "Vérifie la structure imbriquée et l’ordre des données."
+      - texte: "La sortie affiche 21."
+        test:
+          sortie: "21"
+          message: "Affiche la mesure du capteur B."
+    indices:
+      - "La ligne du capteur B est à l’indice 1."
+      - "Dans cette ligne, la température est à l’indice 2."
+    solution: "mesures = [[\"A\", 18, 19], [\"B\", 20, 21]]\ntemperature = mesures[1][2]\nprint(temperature)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l05-ex2
+    type: completer
+    rappel: "La moyenne d’une liste de mesures est sum(mesures) divisée par len(mesures)."
+    mission: "Complète le calcul pour obtenir et afficher exactement : Moyenne : 16.5."
+    code_depart: |
+      mesures = [12, 15, 18, 21]
+      moyenne = sum(mesures) / 2
+      print("Moyenne :", moyenne)
+    objectifs:
+      - texte: "Le programme appelle sum() pour additionner les mesures."
+        test:
+          appel: sum
+          message: "Utilise sum() pour calculer le total des mesures."
+      - texte: "Le programme appelle len() pour obtenir leur nombre."
+        test:
+          appel: len
+          message: "Utilise len(mesures) comme diviseur."
+      - texte: "La sortie affiche exactement Moyenne : 16.5."
+        test:
+          sortie: "Moyenne : 16.5"
+          message: "Vérifie que le total est divisé par le nombre de mesures."
+    indices:
+      - "Le diviseur actuel ne correspond pas au nombre de valeurs."
+      - "La longueur de mesures donne le nombre de mesures à moyenner."
+    solution: "mesures = [12, 15, 18, 21]\nmoyenne = sum(mesures) / len(mesures)\nprint(\"Moyenne :\", moyenne)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l05-ex3
+    type: construire
+    rappel: "min() et max() trouvent les valeurs extrêmes d’une liste de nombres."
+    mission: "À partir des lectures imbriquées, construis un bilan avec le minimum et le maximum. Affiche exactement : [['Minimum', 9], ['Maximum', 15]]."
+    code_depart: |
+      mesures = [["A", 12], ["B", 15], ["C", 9]]
+      bilan = [["Minimum", min(mesures[0][1], mesures[1][1], mesures[2][1])], ["Maximum", max(mesures[0][1], mesures[2][1])]]
+      print(bilan)
+    objectifs:
+      - texte: "mesures contient les trois capteurs et leurs lectures."
+        test:
+          liste_exacte:
+            variable: mesures
+            attendu: [["A", 12], ["B", 15], ["C", 9]]
+          message: "Vérifie les lignes imbriquées et les lectures."
+      - texte: "Le programme appelle min() et max() pour les valeurs extrêmes."
+        test:
+          appel: min
+          message: "Utilise min() pour déterminer une valeur extrême."
+      - texte: "Le programme appelle max() pour déterminer la valeur la plus élevée."
+        test:
+          appel: max
+          message: "Utilise max() pour déterminer le maximum des lectures."
+      - texte: "bilan contient le minimum puis le maximum."
+        test:
+          liste_exacte:
+            variable: bilan
+            attendu: [["Minimum", 9], ["Maximum", 15]]
+          message: "Le bilan doit contenir les deux extrêmes, dans l’ordre demandé."
+      - texte: "La sortie affiche le bilan exact."
+        test:
+          sortie: "[['Minimum', 9], ['Maximum', 15]]"
+          message: "Vérifie les deux lignes du bilan."
+    indices:
+      - "Les trois lectures sont 12, 15 et 9."
+      - "Passe toutes les lectures à min() et à max()."
+    solution: "mesures = [[\"A\", 12], [\"B\", 15], [\"C\", 9]]\nbilan = [[\"Minimum\", min(mesures[0][1], mesures[1][1], mesures[2][1])], [\"Maximum\", max(mesures[0][1], mesures[1][1], mesures[2][1])]]\nprint(bilan)"
+    xp: 20
+    source: "chapitre 4"

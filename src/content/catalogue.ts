@@ -56,12 +56,12 @@ export const catalogue: CatalogueChapter[] = [
     "Formater les nombres",
   ]),
   createChapter(4, "Dschang", "Listes", [
-    "Créer une liste",
-    "Lire une valeur",
-    "Modifier une valeur",
-    "Ajouter des éléments",
-    "Retirer des éléments",
-    "Mini-projet : gérer un inventaire",
+    "Créer et lire",
+    "Ajouter et concaténer",
+    "Tranches",
+    "len, range, list",
+    "Statistiques et listes imbriquées",
+    "Copier sans piège",
   ]),
   createChapter(5, "Foumban", "Boucles", [
     "Répéter une action",

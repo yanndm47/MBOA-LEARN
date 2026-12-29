@@ -1,14 +1,25 @@
 export type ObjectiveTest =
   | { variable: string; attendu: unknown; message: string }
+  | { liste_exacte: { variable: string; attendu: ExactListValue[] }; message: string }
   | { sortie: string; message: string }
   | { code_utilise: string[]; message: string }
   | { commentaire: string; message: string }
   | { appel: string; message: string }
+  | { tranche: { variable: string; source: string }; message: string }
+  | { copie_liste: { variable: string; source: string }; message: string }
   | { operateur: "+" | "*"; message: string }
   | { notation_scientifique: string; message: string }
   | { print_option: { nom: "end" | "sep"; valeur: string }; message: string }
   | { f_string: true; message: string }
   | { format_spec: string; message: string };
+
+export type ExactListValue =
+  | string
+  | number
+  | boolean
+  | null
+  | ExactListValue[]
+  | { type: "float"; valeur: number };
 
 export interface ExerciseObjective {
   texte: string;
@@ -46,6 +57,30 @@ function isExerciseType(value: unknown): value is ExerciseType {
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function isExactListValue(value: unknown): value is ExactListValue {
+  if (Array.isArray(value)) {
+    return value.every(isExactListValue);
+  }
+  if (isRecord(value)) {
+    return (
+      Object.keys(value).length === 2 &&
+      value.type === "float" &&
+      typeof value.valeur === "number" &&
+      Number.isFinite(value.valeur)
+    );
+  }
+  return (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "boolean" ||
+    (typeof value === "number" && Number.isFinite(value))
+  );
+}
+
+function isExactList(value: unknown): value is ExactListValue[] {
+  return Array.isArray(value) && value.every(isExactListValue);
 }
 
 export function validateLesson(value: unknown): Lesson {
@@ -104,12 +139,24 @@ export function validateLesson(value: unknown): Lesson {
       }
       const isVariableTest =
         typeof test.variable === "string" && Object.hasOwn(test, "attendu");
+      const isExactListTest =
+        isRecord(test.liste_exacte) &&
+        typeof test.liste_exacte.variable === "string" &&
+        isExactList(test.liste_exacte.attendu);
       const isOutputTest = typeof test.sortie === "string";
       const isNamesTest =
         Array.isArray(test.code_utilise) &&
         test.code_utilise.every((name) => typeof name === "string");
       const isCommentTest = typeof test.commentaire === "string";
       const isCallTest = typeof test.appel === "string";
+      const isSliceTest =
+        isRecord(test.tranche) &&
+        typeof test.tranche.variable === "string" &&
+        typeof test.tranche.source === "string";
+      const isListCopyTest =
+        isRecord(test.copie_liste) &&
+        typeof test.copie_liste.variable === "string" &&
+        typeof test.copie_liste.source === "string";
       const isOperatorTest = test.operateur === "+" || test.operateur === "*";
       const isScientificNotationTest =
         typeof test.notation_scientifique === "string" &&
@@ -124,10 +171,13 @@ export function validateLesson(value: unknown): Lesson {
       if (
         [
           isVariableTest,
+          isExactListTest,
           isOutputTest,
           isNamesTest,
           isCommentTest,
           isCallTest,
+          isSliceTest,
+          isListCopyTest,
           isOperatorTest,
           isScientificNotationTest,
           isPrintOptionTest,
@@ -145,6 +195,18 @@ export function validateLesson(value: unknown): Lesson {
           attendu: test.attendu,
           message,
         };
+      } else if (
+        isRecord(test.liste_exacte) &&
+        typeof test.liste_exacte.variable === "string" &&
+        isExactList(test.liste_exacte.attendu)
+      ) {
+        validatedTest = {
+          liste_exacte: {
+            variable: test.liste_exacte.variable,
+            attendu: test.liste_exacte.attendu,
+          },
+          message,
+        };
       } else if (typeof test.sortie === "string") {
         validatedTest = { sortie: test.sortie, message };
       } else if (isStringArray(test.code_utilise)) {
@@ -159,6 +221,30 @@ export function validateLesson(value: unknown): Lesson {
         };
       } else if (typeof test.appel === "string") {
         validatedTest = { appel: test.appel, message };
+      } else if (
+        isRecord(test.tranche) &&
+        typeof test.tranche.variable === "string" &&
+        typeof test.tranche.source === "string"
+      ) {
+        validatedTest = {
+          tranche: {
+            variable: test.tranche.variable,
+            source: test.tranche.source,
+          },
+          message,
+        };
+      } else if (
+        isRecord(test.copie_liste) &&
+        typeof test.copie_liste.variable === "string" &&
+        typeof test.copie_liste.source === "string"
+      ) {
+        validatedTest = {
+          copie_liste: {
+            variable: test.copie_liste.variable,
+            source: test.copie_liste.source,
+          },
+          message,
+        };
       } else if (test.operateur === "+" || test.operateur === "*") {
         validatedTest = { operateur: test.operateur, message };
       } else if (

@@ -278,6 +278,198 @@ print("Tension | 21.346")`,
     );
   }, 30000);
 
+  it("vérifie les tests AST ciblés des listes", async () => {
+    const pyodide = await loadPyodide({
+      indexURL: resolve(process.cwd(), "node_modules", "pyodide"),
+    });
+    const exactListObjective: ExerciseObjective = {
+      texte: "La liste conserve l’ordre et les types attendus.",
+      test: {
+        liste_exacte: {
+          variable: "valeurs",
+          attendu: [1, { type: "float", valeur: 1 }, true, [1, { type: "float", valeur: 1 }, true]],
+        },
+        message: "Vérifie l’ordre et le type de chaque valeur.",
+      },
+    };
+    const exactListResult = await evaluateCode(
+      pyodide,
+      "valeurs = [1, 1.0, True, [1, 1.0, True]]",
+      [exactListObjective],
+    );
+    const integerForBooleanResult = await evaluateCode(
+      pyodide,
+      "valeurs = [1, 1.0, True, [1, 1.0, True]]",
+      [
+        {
+          ...exactListObjective,
+          test: {
+            liste_exacte: {
+              variable: "valeurs",
+              attendu: [1, { type: "float", valeur: 1 }, 1, [1, { type: "float", valeur: 1 }, 1]],
+            },
+            message: "Le booléen ne doit pas être confondu avec un entier.",
+          },
+        },
+      ],
+    );
+    const integerForFloatResult = await evaluateCode(
+      pyodide,
+      "valeurs = [1]",
+      [
+        {
+          texte: "Un entier ne correspond pas à un flottant.",
+          test: {
+            liste_exacte: {
+              variable: "valeurs",
+              attendu: [{ type: "float", valeur: 1 }],
+            },
+            message: "Vérifie le type numérique.",
+          },
+        },
+      ],
+    );
+    const floatForIntegerResult = await evaluateCode(
+      pyodide,
+      "valeurs = [1.0]",
+      [
+        {
+          texte: "Un flottant ne correspond pas à un entier.",
+          test: {
+            liste_exacte: { variable: "valeurs", attendu: [1] },
+            message: "Vérifie le type numérique.",
+          },
+        },
+      ],
+    );
+    const wrongOrderResult = await evaluateCode(
+      pyodide,
+      'valeurs = ["A", "B"]',
+      [
+        {
+          texte: "L’ordre de la liste est exact.",
+          test: {
+            liste_exacte: { variable: "valeurs", attendu: ["B", "A"] },
+            message: "Vérifie l’ordre des éléments.",
+          },
+        },
+      ],
+    );
+    expect(exactListResult.objectives[0].passed).toBe(true);
+    expect(integerForBooleanResult.objectives[0].passed).toBe(false);
+    expect(integerForFloatResult.objectives[0].passed).toBe(false);
+    expect(floatForIntegerResult.objectives[0].passed).toBe(false);
+    expect(wrongOrderResult.objectives[0].passed).toBe(false);
+
+    const sliceObjective: ExerciseObjective = {
+      texte: "weekend provient d’une tranche de semaine.",
+      test: {
+        tranche: { variable: "weekend", source: "semaine" },
+        message: "Crée weekend avec une tranche de semaine.",
+      },
+    };
+    const sliceResult = await evaluateCode(
+      pyodide,
+      'semaine = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"]\nweekend = semaine[-2:]',
+      [sliceObjective],
+    );
+    const unusedSliceResult = await evaluateCode(
+      pyodide,
+      'semaine = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"]\ninutile = semaine[5:]\nweekend = ["sam", "dim"]',
+      [sliceObjective],
+    );
+    const overwrittenSliceResult = await evaluateCode(
+      pyodide,
+      'semaine = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"]\nweekend = semaine[5:]\nweekend = ["sam", "dim"]',
+      [sliceObjective],
+    );
+    expect(sliceResult.objectives[0].passed).toBe(true);
+    expect(unusedSliceResult.objectives[0].passed).toBe(false);
+    expect(overwrittenSliceResult.objectives[0].passed).toBe(false);
+
+    const copyObjectives: ExerciseObjective[] = [
+      {
+        texte: "La copie vient de l’original et désigne une autre liste.",
+        test: {
+          copie_liste: { variable: "copie", source: "originale" },
+          message: "Construis une copie indépendante à partir de originale.",
+        },
+      },
+      {
+        texte: "L’original reste inchangé.",
+        test: {
+          liste_exacte: { variable: "originale", attendu: [1, 2] },
+          message: "Vérifie que la modification de la copie n’a pas touché originale.",
+        },
+      },
+      {
+        texte: "La copie contient la modification attendue.",
+        test: {
+          liste_exacte: { variable: "copie", attendu: [99, 2] },
+          message: "Vérifie le contenu de copie.",
+        },
+      },
+    ];
+    const copyForms = [
+      "copie = originale[:]",
+      "copie = list(originale)",
+      "copie = originale.copy()",
+    ];
+    for (const copyForm of copyForms) {
+      const result = await evaluateCode(
+        pyodide,
+        `originale = [1, 2]\n${copyForm}\ncopie[0] = 99`,
+        copyObjectives,
+      );
+      expect(result.objectives.map((objective) => objective.passed)).toEqual([
+        true,
+        true,
+        true,
+      ]);
+    }
+
+    const aliasResult = await evaluateCode(
+      pyodide,
+      "originale = [1, 2]\ncopie = originale\ncopie[0] = 99",
+      copyObjectives,
+    );
+    const handEnteredResult = await evaluateCode(
+      pyodide,
+      "originale = [1, 2]\ncopie = [1, 2]\ncopie[0] = 99",
+      copyObjectives,
+    );
+    const partialSliceResult = await evaluateCode(
+      pyodide,
+      "originale = [1, 2]\ncopie = originale[1:]\ncopie[0] = 99",
+      copyObjectives,
+    );
+    const overwrittenCopyResult = await evaluateCode(
+      pyodide,
+      "originale = [1, 2]\ncopie = originale[:]\ncopie = [1, 2]\ncopie[0] = 99",
+      copyObjectives,
+    );
+    expect(aliasResult.objectives.map((objective) => objective.passed)).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    expect(handEnteredResult.objectives.map((objective) => objective.passed)).toEqual([
+      false,
+      true,
+      true,
+    ]);
+    expect(partialSliceResult.objectives.map((objective) => objective.passed)).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(overwrittenCopyResult.objectives.map((objective) => objective.passed)).toEqual([
+      false,
+      true,
+      true,
+    ]);
+  }, 30000);
+
   it("renvoie le résultat de chaque objectif individuellement", async () => {
     const worker = new SimulatedWorker();
     const objectives: ExerciseObjective[] = [];

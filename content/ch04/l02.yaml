@@ -1,0 +1,79 @@
+id: ch04-l02
+titre: Ajouter et concaténer
+exercices:
+  - id: ch04-l02-ex1
+    type: reparer
+    rappel: "La méthode append ajoute un seul élément à la fin d’une liste."
+    mission: "Répare l’ajout pour que mesures contienne [12, 15, 18], puis affiche la liste."
+    code_depart: |
+      mesures = [12, 15]
+      mesures.append(18, 21)
+      print(mesures)
+    objectifs:
+      - texte: "mesures contient les trois valeurs dans l’ordre demandé."
+        test:
+          liste_exacte:
+            variable: mesures
+            attendu: [12, 15, 18]
+          message: "Ajoute la nouvelle mesure une seule fois à la fin."
+      - texte: "La sortie affiche [12, 15, 18]."
+        test:
+          sortie: "[12, 15, 18]"
+          message: "Affiche la liste après l’ajout."
+    indices:
+      - "append prend un seul nouvel élément."
+      - "La dernière mesure à ajouter vaut 18."
+    solution: "mesures = [12, 15]\nmesures.append(18)\nprint(mesures)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l02-ex2
+    type: completer
+    rappel: "L’opérateur + concatène deux listes et produit une nouvelle liste."
+    mission: "Ajoute 18 et 21 à la série, dans cet ordre. La sortie doit être exactement : [12, 15, 18, 21]."
+    code_depart: |
+      mesures = [12, 15]
+      mesures = mesures + [18]
+      print(mesures)
+    objectifs:
+      - texte: "mesures contient les quatre valeurs dans l’ordre demandé."
+        test:
+          liste_exacte:
+            variable: mesures
+            attendu: [12, 15, 18, 21]
+          message: "Concatène les deux nouvelles mesures sans en oublier."
+      - texte: "La sortie affiche [12, 15, 18, 21]."
+        test:
+          sortie: "[12, 15, 18, 21]"
+          message: "Vérifie l’ordre des mesures affichées."
+    indices:
+      - "Le code ajoute déjà 18 à mesures."
+      - "Concatène une liste contenant les deux nouvelles valeurs."
+    solution: "mesures = [12, 15]\nmesures = mesures + [18, 21]\nprint(mesures)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l02-ex3
+    type: construire
+    rappel: "Avec +, deux listes sont réunies en conservant d’abord les éléments de la première."
+    mission: "Fusionne les mesures du matin et du soir. Affiche exactement : [8, 10, 9, 11]."
+    code_depart: |
+      matin = [8, 10]
+      soir = [9, 11]
+      journee = matin
+      print(journee)
+    objectifs:
+      - texte: "journee contient les deux séries dans leur ordre d’origine."
+        test:
+          liste_exacte:
+            variable: journee
+            attendu: [8, 10, 9, 11]
+          message: "Réunis matin puis soir, sans réordonner les valeurs."
+      - texte: "La sortie affiche [8, 10, 9, 11]."
+        test:
+          sortie: "[8, 10, 9, 11]"
+          message: "Affiche la série fusionnée."
+    indices:
+      - "journee contient actuellement seulement les mesures du matin."
+      - "Utilise + pour ajouter la liste soir après matin."
+    solution: "matin = [8, 10]\nsoir = [9, 11]\njournee = matin + soir\nprint(journee)"
+    xp: 20
+    source: "chapitre 4"

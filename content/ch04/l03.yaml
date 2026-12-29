@@ -1,0 +1,122 @@
+id: ch04-l03
+titre: Tranches
+exercices:
+  - id: ch04-l03-ex1
+    type: reparer
+    rappel: "Une tranche liste[debut:fin] inclut l’indice de début et s’arrête juste avant l’indice de fin."
+    mission: "Répare la borne pour conserver les quatre premières mesures. Affiche exactement : [10, 20, 30, 40]."
+    code_depart: |
+      mesures = [10, 20, 30, 40, 50]
+      premieres = mesures[0:5]
+      print(premieres)
+    objectifs:
+      - texte: "premieres est une tranche de mesures."
+        test:
+          tranche:
+            variable: premieres
+            source: mesures
+          message: "La valeur de premieres doit être affectée depuis une tranche de mesures."
+      - texte: "premieres contient les quatre premières mesures."
+        test:
+          liste_exacte:
+            variable: premieres
+            attendu: [10, 20, 30, 40]
+          message: "Ajuste la borne de fin : elle n’est pas incluse dans la tranche."
+      - texte: "La sortie affiche [10, 20, 30, 40]."
+        test:
+          sortie: "[10, 20, 30, 40]"
+          message: "Vérifie le contenu exact de la tranche affichée."
+    indices:
+      - "La borne de fin n’est pas incluse."
+      - "Pour obtenir quatre éléments à partir de l’indice 0, arrête la tranche à l’indice 4."
+    solution: "mesures = [10, 20, 30, 40, 50]\npremieres = mesures[0:4]\nprint(premieres)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l03-ex2
+    type: completer
+    rappel: "Une borne de tranche peut être omise ; une tranche peut aussi commencer à un indice négatif."
+    mission: "Extrais samedi et dimanche de semaine. Affiche exactement : ['samedi', 'dimanche']."
+    code_depart: |
+      semaine = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+      weekend = semaine[4:6]
+      print(weekend)
+    objectifs:
+      - texte: "weekend provient d’une tranche de semaine."
+        test:
+          tranche:
+            variable: weekend
+            source: semaine
+          message: "Affecte weekend depuis une tranche de semaine."
+      - texte: "weekend contient samedi puis dimanche."
+        test:
+          liste_exacte:
+            variable: weekend
+            attendu: ["samedi", "dimanche"]
+          message: "Choisis des bornes qui isolent les deux derniers jours."
+      - texte: "La sortie affiche exactement les deux jours."
+        test:
+          sortie: "['samedi', 'dimanche']"
+          message: "Vérifie les deux jours et leur ordre."
+    indices:
+      - "La tranche actuelle commence à vendredi."
+      - "La fin de la semaine peut aussi se sélectionner en omettant la borne de fin."
+    solution: "semaine = [\"lundi\", \"mardi\", \"mercredi\", \"jeudi\", \"vendredi\", \"samedi\", \"dimanche\"]\nweekend = semaine[5:]\nprint(weekend)"
+    xp: 10
+    source: "chapitre 4"
+  - id: ch04-l03-ex3
+    type: construire
+    rappel: "Les tranches permettent de découper une liste en plusieurs groupes ordonnés."
+    mission: "Découpe les douze mois en quatre saisons de trois mois. Affiche les saisons dans l’ordre du calendrier."
+    code_depart: |
+      mois = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+      printemps = mois[:2]
+      ete = mois[3:6]
+      automne = mois[6:9]
+      hiver = mois[9:]
+      saisons = [printemps, ete, automne, hiver]
+      print(saisons)
+    objectifs:
+      - texte: "Chaque saison est affectée depuis une tranche de mois."
+        test:
+          tranche:
+            variable: printemps
+            source: mois
+          message: "Crée printemps à partir d’une tranche de mois."
+      - texte: "L’été est affecté depuis une tranche de mois."
+        test:
+          tranche:
+            variable: ete
+            source: mois
+          message: "Crée ete à partir d’une tranche de mois."
+      - texte: "L’automne est affecté depuis une tranche de mois."
+        test:
+          tranche:
+            variable: automne
+            source: mois
+          message: "Crée automne à partir d’une tranche de mois."
+      - texte: "L’hiver est affecté depuis une tranche de mois."
+        test:
+          tranche:
+            variable: hiver
+            source: mois
+          message: "Crée hiver à partir d’une tranche de mois."
+      - texte: "saisons contient les quatre groupes exacts dans l’ordre."
+        test:
+          liste_exacte:
+            variable: saisons
+            attendu:
+              - ["janvier", "février", "mars"]
+              - ["avril", "mai", "juin"]
+              - ["juillet", "août", "septembre"]
+              - ["octobre", "novembre", "décembre"]
+          message: "Vérifie les quatre groupes de trois mois et leur ordre."
+      - texte: "La sortie affiche les quatre saisons."
+        test:
+          sortie: "[['janvier', 'février', 'mars'], ['avril', 'mai', 'juin'], ['juillet', 'août', 'septembre'], ['octobre', 'novembre', 'décembre']]"
+          message: "Affiche les quatre groupes dans l’ordre du calendrier."
+    indices:
+      - "Chaque saison contient trois mois consécutifs."
+      - "La borne de fin d’une tranche n’est pas incluse ; vérifie les bornes de chaque groupe."
+    solution: "mois = [\"janvier\", \"février\", \"mars\", \"avril\", \"mai\", \"juin\", \"juillet\", \"août\", \"septembre\", \"octobre\", \"novembre\", \"décembre\"]\nprintemps = mois[:3]\nete = mois[3:6]\nautomne = mois[6:9]\nhiver = mois[9:]\nsaisons = [printemps, ete, automne, hiver]\nprint(saisons)"
+    xp: 20
+    source: "chapitre 4"

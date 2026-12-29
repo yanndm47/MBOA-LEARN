@@ -39,6 +39,9 @@ Tests d’objectif complémentaires disponibles :
 - `print_option: {nom: end, valeur: " "}` ou `print_option: {nom: sep, valeur: "-"}` vérifie par AST l’option constante passée à un appel `print()`. Les guillemets simples et doubles sont équivalents.
 - `f_string: true` vérifie qu’une f-string avec interpolation est un argument d’un appel `print()`.
 - `format_spec: ".2f"` vérifie par AST le spécificateur d’une valeur formatée dans un argument f-string de `print()`.
+- `liste_exacte: {variable: mesures, attendu: [...]}` compare récursivement une liste et ses sous-listes, avec ordre et types Python exacts. YAML et JavaScript normalisent `1.0` en `1` avant l’envoi à Python : pour attendre un flottant entier, écris `{type: float, valeur: 1}` dans `attendu`. Les entiers et booléens restent des valeurs YAML ordinaires.
+- `tranche: {variable: weekend, source: semaine}` vérifie par AST que la dernière affectation directe de `weekend` est une tranche de `semaine`. Associe ce test à `liste_exacte` pour vérifier les éléments et leur ordre ; plusieurs bornes équivalentes sont acceptées.
+- `copie_liste: {variable: copie, source: originale}` vérifie que la dernière affectation est une copie complète issue de `originale[:]`, `list(originale)` ou `originale.copy()`, puis que les deux variables désignent des listes distinctes à l’exécution. Associe-le à `liste_exacte` pour vérifier le contenu, notamment que l’original est resté intact après modification de la copie.
 
 Associe `print_option`, `f_string` et `format_spec` à un objectif `sortie` : le code syntaxiquement attendu doit aussi produire la sortie demandée. N’utilise un test d’appel, d’opérateur, de notation, d’option print, de f-string ou de format que lorsque cette notion précise est l’objectif de l’exercice. Chaque type de test doit avoir un cas positif et un cas négatif vérifiés avec le vrai évaluateur ; aucune recherche dans le texte brut ne peut remplacer l’AST ou les jetons.
 

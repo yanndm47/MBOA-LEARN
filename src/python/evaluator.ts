@@ -24,6 +24,93 @@ _mboa_namespace = {"__builtins__": __builtins__}
 _mboa_results = []
 _mboa_error = None
 
+def _mboa_decode_expected(value):
+    if isinstance(value, list):
+        return [_mboa_decode_expected(item) for item in value]
+    if (
+        isinstance(value, dict)
+        and set(value) == {"type", "valeur"}
+        and value["type"] == "float"
+    ):
+        return float(value["valeur"])
+    return value
+
+def _mboa_lists_equal(actual, expected):
+    if type(actual) is not type(expected):
+        return False
+    if type(actual) is list:
+        return (
+            len(actual) == len(expected)
+            and all(
+                _mboa_lists_equal(actual_item, expected_item)
+                for actual_item, expected_item in zip(actual, expected)
+            )
+        )
+    return actual == expected
+
+def _mboa_target_contains_name(target, name):
+    if isinstance(target, ast.Name):
+        return target.id == name
+    if isinstance(target, (ast.Tuple, ast.List)):
+        return any(_mboa_target_contains_name(item, name) for item in target.elts)
+    return False
+
+def _mboa_last_assignment(tree, name):
+    found = False
+    value = None
+    for statement in tree.body:
+        if isinstance(statement, ast.Assign):
+            if any(
+                _mboa_target_contains_name(target, name)
+                for target in statement.targets
+            ):
+                found = True
+                value = statement.value
+        elif isinstance(statement, ast.AnnAssign):
+            if _mboa_target_contains_name(statement.target, name):
+                found = True
+                value = statement.value
+        elif isinstance(statement, ast.AugAssign):
+            if _mboa_target_contains_name(statement.target, name):
+                found = True
+                value = None
+    return found, value
+
+def _mboa_is_source_slice(value, source, full_copy=False):
+    if not (
+        isinstance(value, ast.Subscript)
+        and isinstance(value.value, ast.Name)
+        and value.value.id == source
+        and isinstance(value.slice, ast.Slice)
+    ):
+        return False
+    return not full_copy or (
+        value.slice.lower is None
+        and value.slice.upper is None
+        and value.slice.step is None
+    )
+
+def _mboa_is_independent_copy(value, source):
+    if _mboa_is_source_slice(value, source, full_copy=True):
+        return True
+    if not isinstance(value, ast.Call) or value.keywords:
+        return False
+    if (
+        isinstance(value.func, ast.Name)
+        and value.func.id == "list"
+        and len(value.args) == 1
+        and isinstance(value.args[0], ast.Name)
+        and value.args[0].id == source
+    ):
+        return True
+    return (
+        isinstance(value.func, ast.Attribute)
+        and value.func.attr == "copy"
+        and isinstance(value.func.value, ast.Name)
+        and value.func.value.id == source
+        and not value.args
+    )
+
 try:
     with contextlib.redirect_stdout(_mboa_stdout):
         exec(_mboa_code, _mboa_namespace)
@@ -33,6 +120,7 @@ except Exception as _mboa_exception:
 _mboa_output = _mboa_stdout.getvalue()
 _mboa_objective_data = json.loads(_mboa_objectives)
 if _mboa_error is None:
+    _mboa_tree = ast.parse(_mboa_code)
     for _mboa_index, _mboa_objective in enumerate(_mboa_objective_data):
         _mboa_test = _mboa_objective["test"]
         _mboa_message = _mboa_test.get("message", "Objectif non atteint.")
@@ -43,6 +131,18 @@ if _mboa_error is None:
             _mboa_passed = (
                 _mboa_name in _mboa_namespace
                 and _mboa_namespace[_mboa_name] == _mboa_test.get("attendu")
+            )
+        elif "liste_exacte" in _mboa_test:
+            _mboa_list_test = _mboa_test["liste_exacte"]
+            _mboa_name = _mboa_list_test["variable"]
+            _mboa_expected_list = _mboa_decode_expected(_mboa_list_test["attendu"])
+            _mboa_passed = (
+                _mboa_name in _mboa_namespace
+                and type(_mboa_expected_list) is list
+                and _mboa_lists_equal(
+                    _mboa_namespace[_mboa_name],
+                    _mboa_expected_list,
+                )
             )
         elif "sortie" in _mboa_test:
             _mboa_expected_output = str(_mboa_test["sortie"]).strip()
@@ -73,7 +173,7 @@ if _mboa_error is None:
         elif "code_utilise" in _mboa_test:
             _mboa_names = {
                 _mboa_node.id
-                for _mboa_node in ast.walk(ast.parse(_mboa_code))
+                for _mboa_node in ast.walk(_mboa_tree)
                 if isinstance(_mboa_node, ast.Name)
             }
             _mboa_passed = set(_mboa_test["code_utilise"]).issubset(_mboa_names)
@@ -91,7 +191,37 @@ if _mboa_error is None:
                 isinstance(_mboa_node, ast.Call)
                 and isinstance(_mboa_node.func, ast.Name)
                 and _mboa_node.func.id == _mboa_test["appel"]
-                for _mboa_node in ast.walk(ast.parse(_mboa_code))
+                for _mboa_node in ast.walk(_mboa_tree)
+            )
+        elif "tranche" in _mboa_test:
+            _mboa_slice_test = _mboa_test["tranche"]
+            _mboa_found, _mboa_value = _mboa_last_assignment(
+                _mboa_tree,
+                _mboa_slice_test["variable"],
+            )
+            _mboa_passed = (
+                _mboa_found
+                and _mboa_is_source_slice(
+                    _mboa_value,
+                    _mboa_slice_test["source"],
+                )
+            )
+        elif "copie_liste" in _mboa_test:
+            _mboa_copy_test = _mboa_test["copie_liste"]
+            _mboa_variable = _mboa_copy_test["variable"]
+            _mboa_source = _mboa_copy_test["source"]
+            _mboa_found, _mboa_value = _mboa_last_assignment(
+                _mboa_tree,
+                _mboa_variable,
+            )
+            _mboa_passed = (
+                _mboa_found
+                and _mboa_is_independent_copy(_mboa_value, _mboa_source)
+                and _mboa_variable in _mboa_namespace
+                and _mboa_source in _mboa_namespace
+                and type(_mboa_namespace[_mboa_variable]) is list
+                and type(_mboa_namespace[_mboa_source]) is list
+                and _mboa_namespace[_mboa_variable] is not _mboa_namespace[_mboa_source]
             )
         elif "operateur" in _mboa_test:
             _mboa_operator_type = {
@@ -103,7 +233,7 @@ if _mboa_error is None:
                 and any(
                     isinstance(_mboa_node, ast.BinOp)
                     and isinstance(_mboa_node.op, _mboa_operator_type)
-                    for _mboa_node in ast.walk(ast.parse(_mboa_code))
+                    for _mboa_node in ast.walk(_mboa_tree)
                 )
             )
         elif "notation_scientifique" in _mboa_test:
@@ -124,7 +254,7 @@ if _mboa_error is None:
             _mboa_print_option = _mboa_test["print_option"]
             _mboa_print_calls = [
                 _mboa_node
-                for _mboa_node in ast.walk(ast.parse(_mboa_code))
+                for _mboa_node in ast.walk(_mboa_tree)
                 if isinstance(_mboa_node, ast.Call)
                 and isinstance(_mboa_node.func, ast.Name)
                 and _mboa_node.func.id == "print"
@@ -139,7 +269,7 @@ if _mboa_error is None:
         elif "f_string" in _mboa_test:
             _mboa_print_calls = [
                 _mboa_node
-                for _mboa_node in ast.walk(ast.parse(_mboa_code))
+                for _mboa_node in ast.walk(_mboa_tree)
                 if isinstance(_mboa_node, ast.Call)
                 and isinstance(_mboa_node.func, ast.Name)
                 and _mboa_node.func.id == "print"
@@ -157,7 +287,7 @@ if _mboa_error is None:
         elif "format_spec" in _mboa_test:
             _mboa_print_calls = [
                 _mboa_node
-                for _mboa_node in ast.walk(ast.parse(_mboa_code))
+                for _mboa_node in ast.walk(_mboa_tree)
                 if isinstance(_mboa_node, ast.Call)
                 and isinstance(_mboa_node.func, ast.Name)
                 and _mboa_node.func.id == "print"
