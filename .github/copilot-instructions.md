@@ -36,8 +36,13 @@ Tests d’objectif complémentaires disponibles :
 - `appel: "int"` vérifie un appel direct à cette fonction dans l’arbre syntaxique.
 - `operateur: "+"` ou `operateur: "*"` vérifie l’opérateur binaire dans l’arbre syntaxique, quel que soit l’ordre des opérandes.
 - `notation_scientifique: "3e-6"` vérifie un jeton numérique de cette forme avec `tokenize`. La casse de `e` est ignorée ; les commentaires et chaînes ne comptent pas.
+- `print_option: {nom: end, valeur: " "}` ou `print_option: {nom: sep, valeur: "-"}` vérifie par AST l’option constante passée à un appel `print()`. Les guillemets simples et doubles sont équivalents.
+- `f_string: true` vérifie qu’une f-string avec interpolation est un argument d’un appel `print()`.
+- `format_spec: ".2f"` vérifie par AST le spécificateur d’une valeur formatée dans un argument f-string de `print()`.
 
-N’utilise un test d’appel, d’opérateur ou de notation scientifique que lorsque cette notion précise est l’objectif de l’exercice. Chaque type de test doit avoir un cas positif et un cas négatif vérifiés avec le vrai évaluateur ; aucune recherche dans le texte brut ne peut remplacer l’AST ou les jetons.
+Associe `print_option`, `f_string` et `format_spec` à un objectif `sortie` : le code syntaxiquement attendu doit aussi produire la sortie demandée. N’utilise un test d’appel, d’opérateur, de notation, d’option print, de f-string ou de format que lorsque cette notion précise est l’objectif de l’exercice. Chaque type de test doit avoir un cas positif et un cas négatif vérifiés avec le vrai évaluateur ; aucune recherche dans le texte brut ne peut remplacer l’AST ou les jetons.
+
+Le test `sortie` compare `stdout.strip()` à la sortie attendue après `strip()`. Les espaces et retours à la ligne internes sont comparés exactement ; seuls les blancs aux extrémités sont ignorés. Sur échec, le message d’objectif montre la sortie attendue et obtenue, avec `·` pour les espaces, `⇥` pour les tabulations et `↵` pour les retours à la ligne. Ce marquage ne modifie ni la sortie brute de la console, ni le code. Dans les missions, les retours à la ligne et espaces multiples sont conservés à l’affichage.
 
 ## Règles métier
 - « Exécuter » lance le code sans le noter. « Soumettre » lance les tests des objectifs.

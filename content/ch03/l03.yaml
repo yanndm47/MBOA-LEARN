@@ -1,0 +1,72 @@
+id: ch03-l03
+titre: f-strings
+exercices:
+  - id: ch03-l03-ex1
+    type: reparer
+    rappel: "Une f-string insère les valeurs des variables placées entre accolades."
+    mission: "Répare le message pour afficher exactement : Capteur : A7."
+    code_depart: |
+      nom = "A7"
+      print("Capteur : {nom}")
+    objectifs:
+      - texte: "Une f-string avec interpolation est passée à print()."
+        test:
+          f_string: true
+          message: "Utilise une f-string avec la variable dans l’appel à print()."
+      - texte: "La sortie affiche Capteur : A7."
+        test:
+          sortie: "Capteur : A7"
+          message: "Vérifie que la valeur de nom apparaît dans le message."
+    indices:
+      - "Le texte entre accolades apparaît actuellement tel quel."
+      - "Python doit interpréter la variable entre accolades au lieu de l’afficher comme du texte."
+    solution: "nom = \"A7\"\nprint(f\"Capteur : {nom}\")"
+    xp: 10
+    source: "chapitre 3"
+  - id: ch03-l03-ex2
+    type: completer
+    rappel: "Les accolades d’une f-string indiquent où insérer une variable."
+    mission: "Insère temperature dans une phrase pour afficher exactement : Température : 21.5 °C."
+    code_depart: |
+      temperature = 21.5
+      print("Température : {temperature} °C")
+    objectifs:
+      - texte: "Une f-string avec interpolation est passée à print()."
+        test:
+          f_string: true
+          message: "Fais interpréter la variable entre accolades par une f-string dans print()."
+      - texte: "La sortie affiche Température : 21.5 °C."
+        test:
+          sortie: "Température : 21.5 °C"
+          message: "Compare la valeur numérique affichée avec la mesure donnée."
+    indices:
+      - "Le nom temperature est déjà placé entre accolades."
+      - "Le texte actuel n’interprète pas les accolades comme une expression."
+    solution: "temperature = 21.5\nprint(f\"Température : {temperature} °C\")"
+    xp: 10
+    source: "chapitre 3"
+  - id: ch03-l03-ex3
+    type: construire
+    rappel: "Une f-string peut insérer plusieurs variables dans un même message."
+    mission: |
+      Rédige une fiche qui affiche exactement ces deux lignes :
+      Capteur : MBOA-07
+      Température : 22.4 °C
+    code_depart: |
+      reference = "MBOA-07"
+      temperature = 22.4
+    objectifs:
+      - texte: "Une f-string avec interpolation est passée à print()."
+        test:
+          f_string: true
+          message: "Compose le message avec une f-string directement affichée."
+      - texte: "La sortie contient exactement les deux lignes de la fiche."
+        test:
+          sortie: "Capteur : MBOA-07\nTempérature : 22.4 °C"
+          message: "Vérifie les deux valeurs et leur ordre sur la fiche."
+    indices:
+      - "Les deux valeurs à insérer sont déjà disponibles dans reference et temperature."
+      - "Compose chaque ligne en plaçant son nom de variable entre accolades."
+    solution: "reference = \"MBOA-07\"\ntemperature = 22.4\nprint(f\"Capteur : {reference}\")\nprint(f\"Température : {temperature} °C\")"
+    xp: 20
+    source: "chapitre 3"

@@ -1,0 +1,63 @@
+id: ch03-l02
+titre: Messages d’erreur
+exercices:
+  - id: ch03-l02-ex1
+    type: reparer
+    rappel: "Python indique dans son message d’erreur le nom qu’il ne reconnaît pas."
+    mission: "Corrige le nom mal écrit pour afficher exactement : Capteur actif."
+    code_depart: |
+      prnit("Capteur actif")
+    objectifs:
+      - texte: "Le programme affiche Capteur actif."
+        test:
+          sortie: "Capteur actif"
+          message: "Lis le nom signalé par l’erreur et corrige l’appel d’affichage."
+    indices:
+      - "L’erreur indique qu’un nom utilisé dans la ligne n’existe pas."
+      - "Compare le nom signalé dans la console avec la fonction d’affichage."
+    solution: "print(\"Capteur actif\")"
+    xp: 10
+    source: "chapitre 3"
+  - id: ch03-l02-ex2
+    type: completer
+    rappel: "Les parenthèses d’un appel doivent être ouvertes puis refermées."
+    mission: "Répare la parenthèse en trop pour afficher exactement : Tension stable."
+    code_depart: |
+      print("Tension stable"))
+    objectifs:
+      - texte: "Le programme affiche Tension stable."
+        test:
+          sortie: "Tension stable"
+          message: "Utilise le message de syntaxe affiché dans la console pour corriger l’appel."
+    indices:
+      - "Le message d’erreur signale une parenthèse fermante inattendue."
+      - "Compte les parenthèses de l’appel et garde une paire équilibrée."
+    solution: "print(\"Tension stable\")"
+    xp: 10
+    source: "chapitre 3"
+  - id: ch03-l02-ex3
+    type: construire
+    rappel: "Une erreur de nom indique l’identifiant que Python ne trouve pas ; corrige-le puis exécute à nouveau."
+    mission: |
+      Corrige les trois noms mal écrits en lisant chaque message d’erreur. Affiche exactement :
+      Tension : 12
+      Courant : 3
+      Puissance : 36
+    code_depart: |
+      tension = 12
+      courant = 3
+      puissance = 36
+      print("Tension :", tenssion)
+      print("Courant :", courannt)
+      print("Puissance :", puisssance)
+    objectifs:
+      - texte: "Les trois mesures sont affichées exactement dans l’ordre demandé."
+        test:
+          sortie: "Tension : 12\nCourant : 3\nPuissance : 36"
+          message: "Lis le nom cité par chaque erreur, puis vérifie la sortie complète."
+    indices:
+      - "Les valeurs attendues sont déjà définies avant les trois affichages."
+      - "Après chaque correction, exécute le programme pour lire le message suivant."
+    solution: "tension = 12\ncourant = 3\npuissance = 36\nprint(\"Tension :\", tension)\nprint(\"Courant :\", courant)\nprint(\"Puissance :\", puissance)"
+    xp: 20
+    source: "chapitre 3"

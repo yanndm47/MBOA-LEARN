@@ -5,7 +5,10 @@ export type ObjectiveTest =
   | { commentaire: string; message: string }
   | { appel: string; message: string }
   | { operateur: "+" | "*"; message: string }
-  | { notation_scientifique: string; message: string };
+  | { notation_scientifique: string; message: string }
+  | { print_option: { nom: "end" | "sep"; valeur: string }; message: string }
+  | { f_string: true; message: string }
+  | { format_spec: string; message: string };
 
 export interface ExerciseObjective {
   texte: string;
@@ -111,6 +114,13 @@ export function validateLesson(value: unknown): Lesson {
       const isScientificNotationTest =
         typeof test.notation_scientifique === "string" &&
         /^(?:\d+(?:\.\d*)?|\.\d+)[eE][+-]?\d+$/.test(test.notation_scientifique);
+      const isPrintOptionTest =
+        isRecord(test.print_option) &&
+        (test.print_option.nom === "end" || test.print_option.nom === "sep") &&
+        typeof test.print_option.valeur === "string";
+      const isFStringTest = test.f_string === true;
+      const isFormatSpecTest =
+        typeof test.format_spec === "string" && test.format_spec.length > 0;
       if (
         [
           isVariableTest,
@@ -120,6 +130,9 @@ export function validateLesson(value: unknown): Lesson {
           isCallTest,
           isOperatorTest,
           isScientificNotationTest,
+          isPrintOptionTest,
+          isFStringTest,
+          isFormatSpecTest,
         ].filter(Boolean).length !== 1
       ) {
         throw new Error(`Test d’objectif invalide dans l’exercice ${candidate.id}.`);
@@ -156,6 +169,22 @@ export function validateLesson(value: unknown): Lesson {
           notation_scientifique: test.notation_scientifique,
           message,
         };
+      } else if (
+        isRecord(test.print_option) &&
+        (test.print_option.nom === "end" || test.print_option.nom === "sep") &&
+        typeof test.print_option.valeur === "string"
+      ) {
+        validatedTest = {
+          print_option: {
+            nom: test.print_option.nom,
+            valeur: test.print_option.valeur,
+          },
+          message,
+        };
+      } else if (test.f_string === true) {
+        validatedTest = { f_string: true, message };
+      } else if (typeof test.format_spec === "string" && test.format_spec.length > 0) {
+        validatedTest = { format_spec: test.format_spec, message };
       } else {
         throw new Error(`Test d’objectif invalide dans l’exercice ${candidate.id}.`);
       }

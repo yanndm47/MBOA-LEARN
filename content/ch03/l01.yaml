@@ -1,0 +1,70 @@
+id: ch03-l01
+titre: print et end
+exercices:
+  - id: ch03-l01-ex1
+    type: reparer
+    rappel: "Par défaut, print() termine chaque appel par un retour à la ligne. L’option end permet de choisir ce qui termine l’appel."
+    mission: "Répare le programme pour afficher exactement une seule ligne : Bonjour Python."
+    code_depart: |
+      print("Bonjour")
+      print("Python")
+    objectifs:
+      - texte: "Le premier appel à print() utilise end avec une espace."
+        test:
+          print_option:
+            nom: end
+            valeur: " "
+          message: "Utilise end dans le premier appel à print() pour le terminer par une espace."
+      - texte: "La sortie est exactement Bonjour Python sur une ligne."
+        test:
+          sortie: "Bonjour Python"
+          message: "Compare la sortie attendue et obtenue ; garde les deux mots sur une ligne."
+    indices:
+      - "Le premier print() termine actuellement sa sortie par un retour à la ligne."
+      - "La première sortie doit se terminer par une espace plutôt que par une nouvelle ligne."
+    solution: "print(\"Bonjour\", end=\" \")\nprint(\"Python\")"
+    xp: 10
+    source: "chapitre 3"
+  - id: ch03-l01-ex2
+    type: completer
+    rappel: "L’option sep de print() choisit le texte placé entre ses arguments."
+    mission: "Règle le séparateur pour afficher exactement : Tension | 12 | V."
+    code_depart: |
+      print("Tension", 12, "V")
+    objectifs:
+      - texte: "L’appel à print() utilise sep avec le séparateur demandé."
+        test:
+          print_option:
+            nom: sep
+            valeur: " | "
+          message: "Configure sep dans l’appel à print() avec les séparateurs visibles dans la sortie."
+      - texte: "La sortie est exactement Tension | 12 | V."
+        test:
+          sortie: "Tension | 12 | V"
+          message: "Vérifie les caractères entre les trois éléments affichés."
+    indices:
+      - "print() place actuellement son séparateur par défaut entre les arguments."
+      - "Le séparateur attendu contient une barre verticale entourée d’espaces."
+    solution: "print(\"Tension\", 12, \"V\", sep=\" | \")"
+    xp: 10
+    source: "chapitre 3"
+  - id: ch03-l01-ex3
+    type: construire
+    rappel: "Plusieurs appels à print() peuvent composer un en-tête sur plusieurs lignes."
+    mission: |
+      Compose cet en-tête et affiche exactement ces lignes :
+      MBOA LEARN
+      Rapport technique
+      Capteur A7
+    code_depart: ""
+    objectifs:
+      - texte: "La sortie contient exactement l’en-tête demandé, dans cet ordre."
+        test:
+          sortie: "MBOA LEARN\nRapport technique\nCapteur A7"
+          message: "Vérifie les trois lignes et leur ordre dans l’en-tête."
+    indices:
+      - "L’en-tête comporte trois lignes indépendantes."
+      - "Chaque ligne peut être affichée par un appel print()."
+    solution: "print(\"MBOA LEARN\")\nprint(\"Rapport technique\")\nprint(\"Capteur A7\")"
+    xp: 20
+    source: "chapitre 3"

@@ -50,10 +50,10 @@ export const catalogue: CatalogueChapter[] = [
     "Notation scientifique, min, max",
   ]),
   createChapter(3, "Buea", "Affichage", [
-    "Afficher un message",
-    "Présenter un résultat",
-    "Nombres et texte",
-    "Mini-projet : préparer un reçu",
+    "print et end",
+    "Messages d’erreur",
+    "f-strings",
+    "Formater les nombres",
   ]),
   createChapter(4, "Dschang", "Listes", [
     "Créer une liste",

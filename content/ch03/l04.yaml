@@ -1,0 +1,81 @@
+id: ch03-l04
+titre: Formater les nombres
+exercices:
+  - id: ch03-l04-ex1
+    type: reparer
+    rappel: "Un spécificateur de format comme :.2f affiche un nombre décimal avec deux chiffres après le point."
+    mission: "Répare l’affichage pour montrer exactement Température : 21.35 °C, avec deux décimales."
+    code_depart: |
+      temperature = 21.346
+      print(f"Température : {temperature}")
+    objectifs:
+      - texte: "L’argument f-string de print() utilise le format :.2f."
+        test:
+          format_spec: ".2f"
+          message: "Ajoute le spécificateur :.2f à la valeur formatée dans print()."
+      - texte: "La sortie affiche exactement Température : 21.35 °C."
+        test:
+          sortie: "Température : 21.35 °C"
+          message: "Vérifie le nombre de décimales de la température affichée."
+    indices:
+      - "La sortie actuelle affiche plus de deux chiffres après le point."
+      - "Le spécificateur d’une f-string contrôle le nombre de décimales affichées."
+    solution: "temperature = 21.346\nprint(f\"Température : {temperature:.2f} °C\")"
+    xp: 10
+    source: "chapitre 3"
+  - id: ch03-l04-ex2
+    type: completer
+    rappel: "La fonction round(nombre, n) arrondit un nombre à n chiffres après le point."
+    mission: "Arrondis 3.14159 à trois décimales avec round() et affiche exactement : Résultat : 3.142."
+    code_depart: |
+      mesure = 3.14159
+      resultat = mesure
+      print("Résultat :", resultat)
+    objectifs:
+      - texte: "Le programme appelle round() pour arrondir la mesure."
+        test:
+          appel: round
+          message: "Utilise round() avec le nombre de décimales demandé."
+      - texte: "La sortie affiche exactement Résultat : 3.142."
+        test:
+          sortie: "Résultat : 3.142"
+          message: "Vérifie que le résultat est arrondi à trois décimales."
+    indices:
+      - "resultat contient actuellement la mesure sans arrondi."
+      - "round() reçoit la mesure et le nombre de décimales à conserver."
+    solution: "mesure = 3.14159\nresultat = round(mesure, 3)\nprint(\"Résultat :\", resultat)"
+    xp: 10
+    source: "chapitre 3"
+  - id: ch03-l04-ex3
+    type: construire
+    rappel: "Une largeur dans un spécificateur, comme :>8.2f, réserve un champ et aligne le nombre à droite."
+    mission: |
+      Affiche exactement ce rapport, avec les valeurs alignées à droite :
+      Rapport de mesures
+      Mesure    Valeur
+      Tension      12.50
+      Courant       0.75
+      Fin du rapport
+    code_depart: |
+      tension = 12.5
+      courant = 0.75
+      print("Rapport de mesures")
+      print("Mesure    Valeur")
+      print(f"Tension   {tension:.2f}")
+      print(f"Courant   {courant:.2f}")
+      print("Fin du rapport")
+    objectifs:
+      - texte: "Une valeur affichée par print() utilise le format :>8.2f."
+        test:
+          format_spec: ">8.2f"
+          message: "Utilise un champ de largeur 8, aligné à droite, avec deux décimales dans une f-string passée à print()."
+      - texte: "Le rapport correspond exactement aux lignes et aux espaces demandés."
+        test:
+          sortie: "Rapport de mesures\nMesure    Valeur\nTension      12.50\nCourant       0.75\nFin du rapport"
+          message: "Compare l’alignement exact des valeurs ; les espaces internes comptent."
+    indices:
+      - "Les libellés, les valeurs et la sortie actuelle sont déjà fournis."
+      - "Le spécificateur de format peut réserver une largeur fixe et aligner la valeur à droite."
+    solution: "tension = 12.5\ncourant = 0.75\nprint(\"Rapport de mesures\")\nprint(\"Mesure    Valeur\")\nprint(f\"Tension   {tension:>8.2f}\")\nprint(f\"Courant   {courant:>8.2f}\")\nprint(\"Fin du rapport\")"
+    xp: 20
+    source: "chapitre 3"

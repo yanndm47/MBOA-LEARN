@@ -541,6 +541,10 @@ h3 {
   margin-top: 34px;
 }
 
+.mission-section p {
+  white-space: pre-wrap;
+}
+
 .objective-list {
   display: grid;
   gap: 3px;

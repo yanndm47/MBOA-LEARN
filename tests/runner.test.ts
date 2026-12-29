@@ -196,6 +196,86 @@ describe("runner Python", () => {
       [multiplicationObjective],
     );
     expect(reversedMultiplicationResult.objectives[0].passed).toBe(true);
+
+    const displaySyntaxObjectives: ExerciseObjective[] = [
+      {
+        texte: "print() utilise sep.",
+        test: {
+          print_option: { nom: "sep", valeur: " | " },
+          message: "Vérifie sep dans print().",
+        },
+      },
+      {
+        texte: "print() utilise end.",
+        test: {
+          print_option: { nom: "end", valeur: "!" },
+          message: "Vérifie end dans print().",
+        },
+      },
+      {
+        texte: "Une f-string est passée à print().",
+        test: { f_string: true, message: "Affiche une f-string." },
+      },
+      {
+        texte: "Une f-string utilise le format .2f dans print().",
+        test: { format_spec: ".2f", message: "Vérifie le format .2f dans print()." },
+      },
+    ];
+    const displayedSyntaxResult = await evaluateCode(
+      pyodide,
+      `valeur = 21.346
+print("Tension", valeur, sep=' | ')
+print(f"Valeur : {valeur:.2f}", end="!")`,
+      displaySyntaxObjectives,
+    );
+    const unusedSyntaxResult = await evaluateCode(
+      pyodide,
+      `valeur = 21.346
+non_affiche = f"Valeur : {valeur:.2f}"
+print("Tension | 21.346")`,
+      displaySyntaxObjectives,
+    );
+    expect(displayedSyntaxResult.objectives.map((objective) => objective.passed)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(unusedSyntaxResult.objectives.map((objective) => objective.passed)).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+
+    const whitespaceResult = await evaluateCode(
+      pyodide,
+      'print("Entête")\nprint("A  B")\nprint("Fin")',
+      [
+        {
+          texte: "La sortie avec deux espaces est exacte.",
+          test: {
+            sortie: "Entête\nA  B\nFin",
+            message: "Les espaces internes doivent correspondre.",
+          },
+        },
+        {
+          texte: "La sortie avec un espace ne correspond pas.",
+          test: {
+            sortie: "Entête\nA B\nFin",
+            message: "Les espaces internes doivent correspondre.",
+          },
+        },
+      ],
+    );
+    expect(whitespaceResult.output).toBe("Entête\nA  B\nFin\n");
+    expect(whitespaceResult.objectives.map((objective) => objective.passed)).toEqual([
+      true,
+      false,
+    ]);
+    expect(whitespaceResult.objectives[1].message).toContain(
+      "Sortie attendue : Entête↵A·B↵Fin ; sortie obtenue : Entête↵A··B↵Fin.",
+    );
   }, 30000);
 
   it("renvoie le résultat de chaque objectif individuellement", async () => {
