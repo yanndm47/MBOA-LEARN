@@ -53,6 +53,10 @@ function pyodideAssets(): Plugin {
 
 export default defineConfig({
   plugins: [react(), pyodideAssets()],
+  build: {
+    assetsInlineLimit: 0,
+    sourcemap: false,
+  },
   worker: {
     format: "es",
   },
